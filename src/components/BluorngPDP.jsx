@@ -657,7 +657,7 @@ function PDPView({
                       animate={idx === 0 ? "visible" : undefined}
                       className="absolute inset-0"
                     >
-                      <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} />
+                      <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} mode="contain" />
                     </motion.div>
                   </div>
                 ))}
