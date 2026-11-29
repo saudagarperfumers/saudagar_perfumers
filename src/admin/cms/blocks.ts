@@ -159,7 +159,15 @@ export const BLOCK_SCHEMAS: Record<string, BlockDef> = {
       t('compliance_title', 'Details section title', 'e.g. Details & Compliance'),
       t('delivery_title', 'Delivery section title', 'e.g. Delivery & Free Samples'),
       t('surface_note', 'Note for surface-only products', 'Shown in the delivery section for flammable perfume.'),
-      media('set_fly_image', 'Picture that flies into the bag for sets and combos', 'image', 'When a perfume size is added, that size’s bottle photo flies into the bag. Gift sets and combos have no bottle size, so this picture flies instead.'),
+      {
+        key: 'fly_bottles',
+        label: 'Bottles that fly into the bag',
+        type: 'list',
+        itemLabel: 'Bottle',
+        help: 'The picture that flies into the bag when a size is added, e.g. 30 ml → the plain 30 ml bottle. A size without a picture here flies its own product photo.',
+        fields: [t('size_ml', 'Size in ml', 'e.g. 30'), media('image', 'Bottle picture', 'image')],
+      },
+      media('set_fly_image', 'Picture that flies into the bag for sets and combos', 'image', 'Gift sets and combos have no bottle size, so this picture flies into the bag instead.'),
       {
         key: 'default_sections',
         label: 'Sections on every product',

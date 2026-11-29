@@ -28,4 +28,13 @@ describe('size photos', () => {
     expect(flyImageFor(galleryFrom([{ kind: 'image', url: '/box.webp' }]), { variantId: 'box', ml: null }, '')).toBe('/box.webp');
     expect(flyImageFor(g, { variantId: 'v12', ml: 12 }, '/set.webp')).toBe('/30.webp');
   });
+
+  it('flies the plain bottle set for that size, falling back to the size photo', () => {
+    const g = galleryFrom(media);
+    const bottles = [{ size_ml: '30', image: '/plain-30.webp' }, { size_ml: 100, image: '/plain-100.webp' }, { size_ml: '50', image: '' }];
+    expect(flyImageFor(g, { variantId: 'v30', ml: 30 }, '/set.webp', bottles)).toBe('/plain-30.webp');
+    expect(flyImageFor(g, { variantId: 'v100', ml: 100 }, '/set.webp', bottles)).toBe('/plain-100.webp');
+    expect(flyImageFor(g, { variantId: 'v50', ml: 50 }, '/set.webp', bottles)).toBe('/50.webp'); // no picture set for 50 ml
+    expect(flyImageFor(galleryFrom([{ kind: 'image', url: '/box.webp' }]), { variantId: 'box', ml: null }, '/set.webp', bottles)).toBe('/set.webp');
+  });
 });

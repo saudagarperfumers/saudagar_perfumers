@@ -247,7 +247,9 @@ function PDPView({
       variantId: selectedSize.variantId,
       size: selectedSize.label,
       name: product.name,
-      image: flyImageFor(gallery, selectedSize, productPageBlock.set_fly_image),
+      // The bag shows the size's photo; the plain bottle of that size flies into the bag.
+      image: (imageIndexFor(gallery, selectedSize.variantId) >= 0 ? gallery[imageIndexFor(gallery, selectedSize.variantId)].url : images[0]),
+      flyImage: flyImageFor(gallery, selectedSize, productPageBlock.set_fly_image, productPageBlock.fly_bottles),
       price: currentPrice,
       quantity: Math.min(quantity, maxQty)
     });
