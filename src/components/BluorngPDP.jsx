@@ -6,6 +6,7 @@ import { useShopWords } from '../cms/shopWords';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { formatINR as formatPrice } from '../lib/money';
 import BluorngProductCard from './BluorngProductCard.jsx';
+import FullImage from './FullImage.jsx';
 import BluorngProductReviews from './BluorngProductReviews.jsx';
 import NotifyMe from '../storefront/product/NotifyMe.jsx';
 import { StaggerContainer, StaggerItem } from './motion/ScrollReveal.jsx';
@@ -647,32 +648,16 @@ function PDPView({
                 className="w-full h-full flex flex-col will-change-transform"
               >
                 {images.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className="w-full h-full shrink-0 flex items-center justify-center px-8 sm:px-14 pt-8 pb-16 relative"
-                  >
+                  <div key={idx} className="w-full h-full shrink-0 relative overflow-hidden">
+                    {/* Full-size photo: fills the whole half (wide photos sit whole over a soft blur of themselves) */}
                     <motion.div
                       key={`${product.id}-${idx}`}
                       variants={idx === 0 ? flaconHeroVariants : undefined}
                       initial={idx === 0 ? "hidden" : undefined}
                       animate={idx === 0 ? "visible" : undefined}
-                      className="relative w-full max-w-[380px] aspect-[4/5] flex items-center justify-center"
+                      className="absolute inset-0"
                     >
-                      {/* Warm glow behind every bottle (it fades in with the first one) */}
-                      <motion.div
-                        variants={auraVariants}
-                        initial={idx === 0 ? 'hidden' : false}
-                        animate="visible"
-                        className="absolute w-64 h-64 rounded-full bg-amber-400/15 dark:bg-tk-accent-night/12 blur-3xl pointer-events-none"
-                      />
-                      <img
-                        src={img}
-                        alt={`${product.name} perspective ${idx + 1}`}
-                        fetchPriority={idx === 0 ? "high" : "auto"}
-                        loading={idx === 0 ? "eager" : "lazy"}
-                        decoding="async"
-                        className="relative z-10 max-h-[58vh] w-auto object-contain object-center filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.14)]"
-                      />
+                      <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} />
                     </motion.div>
                   </div>
                 ))}
@@ -685,7 +670,7 @@ function PDPView({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, ease: 'easeOut', delay: 0.3 }}
-                className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center select-none pointer-events-auto"
+                className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center select-none pointer-events-auto rounded-full bg-black/35 backdrop-blur-sm px-1"
               >
                 {images.map((_, idx) => (
                   <button
@@ -699,7 +684,7 @@ function PDPView({
                       className={`block h-1.5 rounded-full transition-all ${
                         activeImgIdx === idx
                           ? 'w-6 bg-tk-accent dark:bg-tk-accent-night'
-                          : 'w-1.5 bg-tk-gold-line/50 dark:bg-tk-gold/45 group-hover/dot:bg-tk-gold-line dark:group-hover/dot:bg-tk-gold'
+                          : 'w-1.5 bg-white/70 group-hover/dot:bg-white'
                       }`}
                     />
                   </button>
@@ -724,7 +709,7 @@ function PDPView({
       <div className="block lg:hidden w-full">
         
         {/* Mobile Dedicated Flacon Vitrine (NEVER CROPPED, Full Bottle Visible) */}
-        <div className="relative w-full h-[46vh] min-h-[350px] max-h-[440px] bg-[#F8F8F8] dark:bg-[#141318] flex items-center justify-center overflow-hidden border-b border-tk-gold-line/60 dark:border-tk-gold/50 select-none">
+        <div className="relative w-full aspect-[4/5] max-h-[78vh] bg-[#F8F8F8] dark:bg-[#141318] flex items-center justify-center overflow-hidden border-b border-tk-gold-line/60 dark:border-tk-gold/50 select-none">
           {/* Ambient Warm Studio Aura */}
           <div className="absolute w-56 h-56 rounded-full bg-amber-400/15 dark:bg-tk-accent-night/12 blur-3xl pointer-events-none" />
 
@@ -739,7 +724,7 @@ function PDPView({
           </button>
 
           {/* Swipeable Flacon Image Container with Horizontal Left/Right Drag */}
-          <div className="relative w-full h-full flex items-center justify-center p-6 touch-pan-y">
+          <div className="absolute inset-0 touch-pan-y">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={`${product.id}-${mobileImgIdx}`}
@@ -751,16 +736,10 @@ function PDPView({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -28 }}
                 transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
+                className="absolute inset-0 cursor-grab active:cursor-grabbing select-none"
               >
-                <img
-                  src={images[mobileImgIdx]}
-                  alt={`${product.name} perspective ${mobileImgIdx + 1}`}
-                  fetchPriority="high"
-                  loading="eager"
-                  decoding="async"
-                  className="max-h-[300px] sm:max-h-[340px] max-w-[80%] w-auto h-auto object-contain object-center filter drop-shadow-[0_16px_30px_rgba(0,0,0,0.12)] pointer-events-none"
-                />
+                {/* Full-size photo, edge to edge */}
+                <FullImage src={images[mobileImgIdx]} alt={`${product.name} perspective ${mobileImgIdx + 1}`} eager imgClassName="pointer-events-none" />
               </motion.div>
             </AnimatePresence>
           </div>

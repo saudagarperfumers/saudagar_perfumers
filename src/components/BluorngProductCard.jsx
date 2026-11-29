@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatINR as formatPrice } from '../lib/money';
+import FullImage from './FullImage.jsx';
 
 export default function BluorngProductCard({
   product,
@@ -62,23 +63,19 @@ export default function BluorngProductCard({
       className="group relative flex flex-col cursor-pointer transition-all duration-300 select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tk-accent"
     >
       {/* ================= SOFT PEDESTAL FLACON STAGE (No harsh borders) ================= */}
-      <div className="relative w-full aspect-[4/5] rounded-[2px] flex items-center justify-center p-4 sm:p-5 overflow-hidden transition-all duration-500 select-none bg-[#F8F7F5] dark:bg-[#141318] group-hover:bg-[#F2EFEA] dark:group-hover:bg-[#1C1A22] border border-tk-gold-line/55 dark:border-tk-gold/45 group-hover:border-tk-gold-line dark:group-hover:border-tk-gold">
-        {/* Soft Pedestal Ground Shadow */}
-        <div className="absolute bottom-4 w-3/5 h-2.5 rounded-[100%] blur-[5px] transition-all duration-500 pointer-events-none z-0 bg-black/[0.06] dark:bg-black/40 group-hover:scale-110 group-hover:opacity-60" />
-
-        {/* Flacon Image with Gentle Scale on Hover */}
+      <div className="relative w-full aspect-[4/5] rounded-[2px] flex items-center justify-center overflow-hidden transition-all duration-500 select-none bg-[#F8F7F5] dark:bg-[#141318] group-hover:bg-[#F2EFEA] dark:group-hover:bg-[#1C1A22] border border-tk-gold-line/55 dark:border-tk-gold/45 group-hover:border-tk-gold-line dark:group-hover:border-tk-gold">
+        {/* Full-size photo with a gentle zoom on hover */}
         <AnimatePresence mode="wait">
-          <motion.img
+          <motion.div
             key={images[currentImgIdx]}
-            src={images[currentImgIdx]}
-            alt={product.name}
             initial={{ opacity: 0.9 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0.9 }}
             transition={{ duration: 0.25 }}
-            className="relative z-10 w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-700 ease-out filter drop-shadow-[0_8px_18px_rgba(0,0,0,0.12)]"
-            loading="lazy"
-          />
+            className="absolute inset-0 z-10"
+          >
+            <FullImage src={images[currentImgIdx]} alt={product.name} imgClassName="group-hover:scale-105 transition-transform duration-700 ease-out" />
+          </motion.div>
         </AnimatePresence>
 
         {/* Minimal Discrete Badge (Top-Left) */}

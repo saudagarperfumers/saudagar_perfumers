@@ -48,9 +48,9 @@ const CATEGORIES = [
 const PRIMARY_ORDER = ['signature-fragrances', 'new-collections', 'inspired-perfumes', 'floral-perfumes', 'new-perfumes', 'men', 'women', 'unisex'];
 const GENDER_FROM_CATEGORY = { mens: 'masculine', womens: 'feminine', unisex: 'unisex' };
 const STOCK_ML = 1000; // owner: 1 L for every in-stock perfume, 0 for out of stock
-// Product photos for each size (owner, 29 Nov): the new styled photos. saudagar_perfumes_3 also reads "50 ML" on the
-// bottle; the owner chose it for 30 ml anyway.
-const DRIVE_BY_SIZE = { 30: ['saudagar_perfumes_3.png'], 50: ['saudagar_perfumes_2.png'], 100: ['saudagar_perfumes.png'] };
+// Product photos for each size (owner, 29 Nov): the new styled photos. 30 ml uses the owner's new 30 ML photo
+// ("saudagar_perfumers_30ml_2 (1).png"); saudagar_perfumes_3 (it reads "50 ML") stays in the library and on the home tiles.
+const DRIVE_BY_SIZE = { 30: ['saudagar_perfumers_30ml_2 (1).png'], 50: ['saudagar_perfumes_2.png'], 100: ['saudagar_perfumes.png'] };
 // The plain bottles now only fly into the bag (Site content → Product page → bottles that fly into the bag).
 // saudagar_perfumers_30ml.png (gold cap) reads "50 ML", so 30 ml uses 30ml_2.
 const PLAIN_BY_SIZE = { 30: 'saudagar_perfumers_30ml_2.png', 50: 'saudagar_perfumers_50ml.png', 100: 'saudagar_perfumers_100ml.png' };
@@ -574,7 +574,8 @@ const oldUrls = [...new Set(snap.products.flatMap((p) => [...p.images, ...p.size
 
 const storagePath = (key) => `images/2026/11/${key}.webp`;
 // Plain bottle photos are trimmed to the bottle (see convertAll); their originals stay in the library too.
-const FIT = (f) => /^saudagar_perfumers_/.test(f);
+// Only the plain transparent bottles are trimmed; styled photos with a background are uploaded as they are.
+const FIT = (f) => [...Object.values(PLAIN_BY_SIZE), 'saudagar_perfumers_30ml.png'].includes(f);
 const keyDrive = (f, original = false) => `drive-${slugify(f.replace(/\.[^.]+$/, ''))}${FIT(f) && !original ? '-fit' : ''}`;
 const plainOldKey = (u) => `old-site-${slugify(u.split('/uploads/')[1].replace(/\.[^.]+$/, ''))}`;
 // Two files that differ only by type (50ml.png and 50ml.webp) keep the type in their name so neither replaces the other.
