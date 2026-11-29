@@ -6,10 +6,12 @@ import React, { useState } from 'react';
  * blurred copy of itself, so the frame still looks full and nothing important is cropped off.
  * The frame is the nearest positioned parent; this fills it.
  */
-export default function FullImage({ src, alt = '', eager = false, className = '', imgClassName = '' }) {
-  const [fit, setFit] = useState('cover');
+export default function FullImage({ src, alt = '', eager = false, className = '', imgClassName = '', mode = 'auto' }) {
+  // mode: 'auto' decides from the shapes; 'contain' always shows the whole photo (blurred copy behind).
+  const [fit, setFit] = useState(mode === 'contain' ? 'contain' : 'cover');
 
   const onLoad = (e) => {
+    if (mode !== 'auto') return;
     const img = e.currentTarget;
     const box = img.parentElement?.getBoundingClientRect();
     if (!img.naturalWidth || !img.naturalHeight || !box?.width || !box?.height) return;
