@@ -27,15 +27,28 @@ export function imageIndexFor(gallery: GalleryImage[], variantId: string | null 
   return gallery.findIndex((g) => g.variantId === variantId);
 }
 
+/** A bottle picture for one size, set in Admin → Site content → Product page. */
+export interface FlyBottle {
+  size_ml?: string | number | null;
+  image?: string | null;
+}
+
 /**
- * The picture that flies into the bag: the chosen size's own photo; for a set or combo (a size with no ml)
- * the picture set in Admin → Site content → Product page; otherwise the product's first photo.
+ * The picture that flies into the bag, in this order: the plain bottle set for that size in Admin → Site content →
+ * Product page; the chosen size's own photo; for a set or combo (a size with no ml) the sets picture; otherwise the
+ * product's first photo.
  */
 export function flyImageFor(
   gallery: GalleryImage[],
   size: { variantId?: string | null; ml?: number | null } | null | undefined,
   setImage?: string | null,
+  flyBottles?: FlyBottle[] | null,
 ): string | null {
+  const ml = Number(size?.ml);
+  if (ml > 0) {
+    const bottle = (flyBottles ?? []).find((b) => Number(b?.size_ml) === ml && b?.image);
+    if (bottle?.image) return bottle.image;
+  }
   const own = imageIndexFor(gallery, size?.variantId);
   if (own >= 0) return gallery[own].url;
   if (size && !(Number(size.ml) > 0) && setImage) return setImage;

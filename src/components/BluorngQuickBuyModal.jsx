@@ -30,11 +30,11 @@ function QuickBuyModalContent({
   const canBuy = !!selectedSize && selectedSize.stock > 0;
   // The photos with their sizes (from the product page data): the picked size's bottle shows and flies into the bag.
   const { data: detail } = useProductDetail(product.slug || product.id);
-  const setImage = useBlock('product_page')?.set_fly_image;
+  const productPageBlock = useBlock('product_page') || {};
   const gallery = useMemo(() => galleryFrom(detail?.media, product.images || [product.image]), [detail?.media, product.images, product.image]);
   const sizeIdx = imageIndexFor(gallery, selectedSize?.variantId);
   const image = (sizeIdx >= 0 ? gallery[sizeIdx].url : gallery[0]?.url) || product.image || '/images/crystal_square_flacon.png';
-  const flyImage = flyImageFor(gallery, selectedSize, setImage) || image;
+  const flyImage = flyImageFor(gallery, selectedSize, productPageBlock.set_fly_image, productPageBlock.fly_bottles) || image;
 
   // Extract key notes chord for olfactive preview
   const notesChord = product.notes
@@ -57,7 +57,8 @@ function QuickBuyModalContent({
       variantId: selectedSize.variantId,
       size: selectedSize.label,
       name: product.name,
-      image: flyImage,
+      image,
+      flyImage,
       price: currentPrice,
       quantity: Math.min(quantity, maxQty)
     });

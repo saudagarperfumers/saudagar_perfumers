@@ -48,8 +48,12 @@ const CATEGORIES = [
 const PRIMARY_ORDER = ['signature-fragrances', 'new-collections', 'inspired-perfumes', 'floral-perfumes', 'new-perfumes', 'men', 'women', 'unisex'];
 const GENDER_FROM_CATEGORY = { mens: 'masculine', womens: 'feminine', unisex: 'unisex' };
 const STOCK_ML = 1000; // owner: 1 L for every in-stock perfume, 0 for out of stock
-// By what is printed on the bottle: saudagar_perfumers_30ml.png (gold cap) reads "50 ML", so it stays in the library only.
-const DRIVE_BY_SIZE = { 30: ['saudagar_perfumers_30ml_2.png'], 50: ['saudagar_perfumers_50ml.png'], 100: ['saudagar_perfumers_100ml.png'] };
+// Product photos for each size (owner, 29 Nov): the new styled photos. saudagar_perfumes_3 also reads "50 ML" on the
+// bottle; the owner chose it for 30 ml anyway.
+const DRIVE_BY_SIZE = { 30: ['saudagar_perfumes_3.png'], 50: ['saudagar_perfumes_2.png'], 100: ['saudagar_perfumes.png'] };
+// The plain bottles now only fly into the bag (Site content → Product page → bottles that fly into the bag).
+// saudagar_perfumers_30ml.png (gold cap) reads "50 ML", so 30 ml uses 30ml_2.
+const PLAIN_BY_SIZE = { 30: 'saudagar_perfumers_30ml_2.png', 50: 'saudagar_perfumers_50ml.png', 100: 'saudagar_perfumers_100ml.png' };
 const OWN_PHOTOS = {
   'ocean-blue-perfume': ['ocean_blue.png', 'ocean_blue_2.png', 'ocean_blue_3.png'],
   'white-code-perfume': ['white_code.png', 'white_code_2.png', 'white_code_3.png'],
@@ -310,7 +314,7 @@ function homeSections(img) {
   const byOld = (old) => plans.find((x) => x.old === old).slug;
   const search = (label) => ({ label, query: label });
   return [
-    { section_type: 'hero_video_carousel', label: 'Hero', config: { slides: [], fallback_image: img('combo_pack.png'), fallback_image_mobile: img('saudagar_perfumers_50ml.png'), fallback_alt: 'Saudagar Perfumers', cta_label: 'Shop now', cta_link: { type: 'path', value: '/shop' } } },
+    { section_type: 'hero_video_carousel', label: 'Hero', config: { slides: [], fallback_image: img('combo_pack.png'), fallback_image_mobile: img('saudagar_perfumes_2.png'), fallback_alt: 'Saudagar Perfumers', cta_label: 'Shop now', cta_link: { type: 'path', value: '/shop' } } },
     { section_type: 'kinetic_marquee', label: 'Saudagar Perfumers ribbon', config: { items: ['SAUDAGAR PERFUMERS'], speed: 40, reverse: false } },
     { section_type: 'product_carousel', label: 'Our Signature Fragrance', config: { heading: 'Our Signature Fragrance', cta_label: 'View all', cta_link: catLink('signature-fragrances'), source: { mode: 'manual', products: ['ocean-blue-perfume', 'white-code-perfume', 'black-code-perfume', 'ice-land'].map(byOld), limit: 4 } } },
     {
@@ -352,8 +356,8 @@ function homeSections(img) {
       config: {
         heading: 'Explore Saudagar',
         tiles: [
-          { kicker: plural(count('inspired-perfumes'), 'perfume'), title: 'Inspired Perfumes', subtitle: 'Our take on the world’s best-known fragrances', image: img('saudagar_perfumers_50ml.png'), link: catLink('inspired-perfumes') },
-          { kicker: plural(count('floral-perfumes'), 'perfume'), title: 'Floral Perfumes', subtitle: 'Jasmine, champa, kewda and more', image: img('saudagar_perfumers_30ml_2.png'), link: catLink('floral-perfumes') },
+          { kicker: plural(count('inspired-perfumes'), 'perfume'), title: 'Inspired Perfumes', subtitle: 'Our take on the world’s best-known fragrances', image: img('saudagar_perfumes.png'), link: catLink('inspired-perfumes') },
+          { kicker: plural(count('floral-perfumes'), 'perfume'), title: 'Floral Perfumes', subtitle: 'Jasmine, champa, kewda and more', image: img('saudagar_perfumes_3.png'), link: catLink('floral-perfumes') },
           { kicker: plural(count('new-collections'), 'set'), title: 'Gift Sets & Combos', subtitle: 'Boxed sets of Saudagar perfumes', image: img('combo_pack.png'), link: catLink('new-collections') },
         ],
       },
@@ -368,7 +372,7 @@ function homeSections(img) {
         intro: 'Saudagar Perfumers makes long-lasting perfumes in 30, 50 and 100 ml: perfumes inspired by the world’s best-known fragrances, traditional Indian florals, and Saudagar originals like Ocean Blue, White Code and Black Code.',
         atelier: { kicker: 'Signature', title: 'Ocean Blue, White Code, Black Code', image: img('ocean_blue_3.png'), link: catLink('signature-fragrances') },
         stat: { kicker: 'The range', number: `${Math.floor(plans.length / 10) * 10}+`, caption: 'perfumes, sets and combos' },
-        sourcing: { kicker: 'Floral perfumes', title: 'Jasmine, champa, kewda and rajanigandha', image: img('saudagar_perfumers_30ml_2.png') },
+        sourcing: { kicker: 'Floral perfumes', title: 'Jasmine, champa, kewda and rajanigandha', image: img('saudagar_perfumes_2.png') },
         craft: { kicker: 'Free samples', text: 'Every 50 ml of perfume in your order earns a free 5 ml sample of your choice.' },
         entries_heading: 'Shop by category',
         view_all_label: 'Shop all',
@@ -412,7 +416,12 @@ function siteBlocks(current, img) {
     brand: { ...current.brand, name: 'Saudagar Perfumers', legal_name: 'Saudagar Perfumers', address: SITE.address, support_email: SITE.email, support_hours: '', instagram: '', youtube: '', boutiques_message: '' },
     announcement_bar: { ...current.announcement_bar, tags: [], bulletins: [], bulletins_heading: '' },
     // Gift sets and combos have no bottle size: the premium 100 ml bottle flies into the bag for them (owner, 26 Nov).
-    product_page: { ...current.product_page, set_fly_image: img('saudagar_perfumers_100ml.png') },
+    product_page: {
+      ...current.product_page,
+      set_fly_image: img(PLAIN_BY_SIZE[100]),
+      // The plain bottle of the size added is what flies into the bag (owner, 29 Nov).
+      fly_bottles: Object.entries(PLAIN_BY_SIZE).map(([ml, file]) => ({ size_ml: ml, image: img(file) })),
+    },
     seo: { ...current.seo, default_title: 'Saudagar Perfumers', default_description: 'Saudagar Perfumers, Anakapalle: inspired perfumes, Indian floral perfumes, Saudagar signature fragrances and gift sets in 30, 50 and 100 ml.', og_image: img('combo_pack.png') },
     search: { ...current.search, popular: ['Gift Set', 'Kasturi', 'Sabaya', 'Oud Sheikha', 'The Moon'], popular_heading: 'Popular products' },
     mega_nav: {
@@ -558,7 +567,7 @@ const mimeOf = (name) => ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jp
 
 // ------------------------------------------------------------------ run
 const driveFiles = readdirSync(DRIVE_DIR).filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
-for (const need of ['combo_pack.png', 'black_code.png', ...Object.values(DRIVE_BY_SIZE).flat(), ...Object.values(OWN_PHOTOS).flat()]) {
+for (const need of ['combo_pack.png', 'black_code.png', ...Object.values(DRIVE_BY_SIZE).flat(), ...Object.values(PLAIN_BY_SIZE), ...Object.values(OWN_PHOTOS).flat()]) {
   if (!driveFiles.includes(need)) throw new Error(`Drive photo ${need} is missing from ${DRIVE_DIR}`);
 }
 const oldUrls = [...new Set(snap.products.flatMap((p) => [...p.images, ...p.sizes.map((s) => s.image).filter(Boolean)]))];

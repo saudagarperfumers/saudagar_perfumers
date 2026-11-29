@@ -293,7 +293,9 @@ export default function App() {
   };
 
   // Cart Handlers
-  const handleAddToCart = (item, { openCart = true } = {}) => {
+  const handleAddToCart = (incoming, { openCart = true } = {}) => {
+    // flyImage is only the picture for the fly-to-bag animation; the bag line keeps the product photo.
+    const { flyImage, ...item } = incoming;
     setCart((prevCart) => {
       const updated = addToBag(prevCart, item);
       setStoredCart(updated);
@@ -301,7 +303,7 @@ export default function App() {
     });
 
     track('add_to_cart', { value: (Number(item.price) || 0) * (item.quantity || 1), items: [{ item_id: item.productId, item_name: item.name, item_variant: item.size, price: Number(item.price) || 0, quantity: item.quantity || 1 }] });
-    const productImage = item.image || null;
+    const productImage = flyImage || item.image || null;
 
     triggerToast(`${item.name || 'Fragrance'} added to your bag.`);
 
