@@ -2,6 +2,7 @@ import React from 'react';
 import { formatINR } from '../../lib/money';
 import { PLACEHOLDER_IMAGE } from '../catalog/adapter';
 import { groupPicks } from '../giftpack/packMath';
+import FullImage from '../../components/FullImage.jsx';
 
 /** A gift pack in the bag or at checkout: what's in it, its price, and its free sample. */
 export default function PackLine({ item, line, problem, onRemove, compact = false }) {
@@ -10,9 +11,9 @@ export default function PackLine({ item, line, problem, onRemove, compact = fals
   const contents = line?.picks ? groupPicks(line.picks) : [];
   const price = line?.unit_price ?? item.price ?? 0;
   return (
-    <div className="flex gap-3.5 pb-4">
-      <div className={`${compact ? 'w-14' : 'w-20'} aspect-[4/5] bg-[#F7F7F6] dark:bg-[#18171C] flex items-center justify-center p-1.5 overflow-hidden rounded-xs shrink-0`}>
-        <img src={image} alt={name} className="w-full h-full object-contain" />
+    <div className="flex gap-3.5 pb-4 min-w-0">
+      <div className={`${compact ? 'w-14' : 'w-20'} relative aspect-[4/5] bg-[#F7F7F6] dark:bg-[#18171C] overflow-hidden rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/40 shrink-0`}>
+        <FullImage src={image} alt={name} />
       </div>
       <div className="flex-1 min-w-0 text-[12px]">
         <div className="flex items-start justify-between gap-2">

@@ -15,6 +15,8 @@ import { bagProductIds } from '../bag/bagView';
 import { SURPRISE } from '../bag/samplePicks';
 import { groupPicks } from '../giftpack/packMath';
 import { PLACEHOLDER_IMAGE } from '../catalog/adapter';
+import FullImage from '../../components/FullImage.jsx';
+import { GiftIcon } from '../bag/BagIcons';
 import { payOrder } from '../../lib/razorpay';
 import { usePincode } from '../delivery/PincodeCheck';
 import { track } from '../../lib/analytics';
@@ -337,8 +339,8 @@ export default function CheckoutPage({
                 <div className="divide-y divide-tk-gold-line/50 dark:divide-tk-gold/40 my-2">
                   {items.map((item) => (
                     <div key={item.key || item.variant_id} className="py-3 flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-md bg-white dark:bg-[#1A1820] flex items-center justify-center p-1.5 shrink-0 border border-tk-gold-line/60 dark:border-tk-gold/50">
-                        <img src={item.image || PLACEHOLDER_IMAGE} alt={item.name} className="w-full h-full object-contain" />
+                      <div className="relative w-14 aspect-[4/5] rounded-[2px] overflow-hidden bg-[#F7F7F6] dark:bg-[#1A1820] shrink-0 border border-tk-gold-line/60 dark:border-tk-gold/50">
+                        <FullImage src={item.image || PLACEHOLDER_IMAGE} alt={item.name} />
                       </div>
                       <div className="flex-1 min-w-0 text-[12px]">
                         <h4 className="font-normal uppercase tracking-wide text-tk-ink dark:text-white line-clamp-1">{item.name}</h4>
@@ -354,13 +356,19 @@ export default function CheckoutPage({
                     </div>
                   ))}
                   {quote?.samples?.entitlement > 0 && (
-                    <div className="py-3 text-[12px] text-[#666666] dark:text-[#A09D96]">
-                      <p className="uppercase tracking-wider text-[12px] text-tk-accent-ink dark:text-tk-accent-night font-medium mb-1">
+                    <div className="my-3 p-3 rounded-[2px] border border-tk-gold-line dark:border-tk-gold bg-[#FBF7EC] dark:bg-tk-gold/10 text-[12.5px]">
+                      <p className="flex items-center gap-2 uppercase tracking-wider text-[12px] text-tk-accent-ink dark:text-tk-gold font-semibold mb-1.5">
+                        <GiftIcon size={15} />
                         {quote.samples.entitlement} free {quote.samples.sample_size_ml} ml sample{quote.samples.entitlement === 1 ? '' : 's'}
                       </p>
-                      {Array.from({ length: quote.samples.entitlement }, (_, i) => (
-                        <p key={i}>{samples[i] && samples[i] !== SURPRISE ? poolName.get(samples[i]) || 'Your pick' : 'Surprise me'}</p>
-                      ))}
+                      <ul className="space-y-0.5 text-tk-ink dark:text-white/85">
+                        {Array.from({ length: quote.samples.entitlement }, (_, i) => (
+                          <li key={i} className="flex items-center gap-2">
+                            <span aria-hidden className="w-1.5 h-1.5 rotate-45 bg-tk-gold shrink-0" />
+                            {samples[i] && samples[i] !== SURPRISE ? poolName.get(samples[i]) || 'Your pick' : 'Surprise me'}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                 </div>
