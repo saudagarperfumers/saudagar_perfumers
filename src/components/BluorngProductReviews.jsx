@@ -65,7 +65,7 @@ export default function BluorngProductReviews({ productSlug, productName }) {
       className="w-full bg-[#FFFFFF] dark:bg-tk-night border-t border-tk-gold-line/60 dark:border-tk-gold/50 px-6 sm:px-10 lg:px-16 py-12 sm:py-16 transition-colors duration-300"
       aria-label="Customer reviews"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-tk-gold-line/60 dark:border-tk-gold/50">
           <div>
             <div className="flex items-center gap-2 mb-2">
