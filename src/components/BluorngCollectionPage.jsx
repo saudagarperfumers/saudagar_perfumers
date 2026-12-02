@@ -1,3 +1,4 @@
+import FullImage from './FullImage.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { suggestListing } from '../lib/searchListing';
 import { useBlock } from '../cms/useSite';
@@ -378,7 +379,7 @@ export default function BluorngCollectionPage({
                 <button
                   type="button"
                   onClick={() => setPriceRange(undefined, undefined)}
-                  className="group inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] rounded-[2px] bg-[#F5F3EE] dark:bg-[#1A1820] hover:bg-[#ECE9E1] dark:hover:bg-[#25222E] text-tk-ink dark:text-white border border-tk-gold-line dark:border-tk-gold/50 cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] rounded-[2px] bg-[#F8F1DC] dark:bg-tk-gold/15 hover:bg-tk-gold hover:text-tk-night dark:hover:bg-tk-gold text-tk-ink dark:text-white border border-tk-gold-line dark:border-tk-gold/50 cursor-pointer"
                   title="Remove price range"
                 >
                   {customPrice}
@@ -400,7 +401,7 @@ export default function BluorngCollectionPage({
                         whileTap={{ scale: 0.95 }}
                         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                         onClick={() => toggle(sectionId, optId)}
-                        className="group inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] rounded-[2px] bg-[#F5F3EE] dark:bg-[#1A1820] hover:bg-[#ECE9E1] dark:hover:bg-[#25222E] text-tk-ink dark:text-white border border-tk-gold-line dark:border-tk-gold/50 transition-colors cursor-pointer"
+                        className="group inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] rounded-[2px] bg-[#F8F1DC] dark:bg-tk-gold/15 hover:bg-tk-gold hover:text-tk-night dark:hover:bg-tk-gold text-tk-ink dark:text-white border border-tk-gold-line dark:border-tk-gold/50 transition-colors cursor-pointer"
                         title={`Remove ${label}`}
                       >
                         <span>{label}</span>
@@ -434,7 +435,7 @@ export default function BluorngCollectionPage({
           
           {/* ================= DESKTOP MINIMAL LEFT FILTER BAR ================= */}
           {isDesktopFilterOpen && (
-            <aside className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 scrollbar-none">
+            <aside data-lenis-prevent className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain pr-3 scrollbar-none">
               <BluorngFilterSidebar
                 sections={sections}
                 activeFilters={activeFilters}
@@ -543,13 +544,11 @@ export default function BluorngCollectionPage({
                           onClick={() => onSelectProduct(prod.id)}
                         >
                           {/* Flacon Pedestal Stage (Consistent Soft Stage #F8F7F5 / Dark #141318) */}
-                          <div className={`w-full aspect-square rounded-[2px] relative flex items-center justify-center overflow-hidden bg-[#F8F7F5] dark:bg-[#141318] group-hover:bg-[#F2EFEA] dark:group-hover:bg-[#1C1A22] transition-all duration-400 group-hover:scale-[1.01] ${
-                            gridCols === 2 ? 'p-5 sm:p-14' : gridCols === 3 ? 'p-6 sm:p-10' : 'p-6 sm:p-8'
-                          }`}>
+                          <div className="w-full aspect-[4/5] rounded-[2px] relative overflow-hidden bg-[#F8F7F5] dark:bg-[#141318] border border-tk-gold-line/55 dark:border-tk-gold/45 group-hover:border-tk-gold-line dark:group-hover:border-tk-gold transition-colors duration-300">
                             {/* Badge */}
                             {(isSale || prod.badge) && (
                               <div className="absolute top-3 left-3 z-10">
-                                <span className="text-[11.5px] font-medium tracking-wider uppercase px-2 py-0.5 rounded-[2px] bg-white/85 dark:bg-white/10 text-[#666666] dark:text-white/80">
+                                <span className="text-[11.5px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-[2px] bg-white/90 dark:bg-black/55 border border-tk-gold-line dark:border-tk-gold text-tk-accent-ink dark:text-tk-gold">
                                   {isSale ? 'Sale' : prod.badge}
                                 </span>
                               </div>
@@ -582,16 +581,30 @@ export default function BluorngCollectionPage({
                             </button>
 
                             {/* Flacon Product Image */}
-                            <img
-                              src={image}
-                              alt={prod.name}
-                              className="relative z-10 w-full h-full object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.1)] group-hover:scale-105 transition-transform duration-500 ease-out"
-                              loading="lazy"
-                            />
+                            <div className="absolute inset-0 z-0">
+                              <FullImage src={image} alt={prod.name} imgClassName="transition-transform duration-700 ease-out group-hover:scale-105" />
+                            </div>
+
+                            {/* Phones: add to bag is always one tap away */}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onQuickBuy(prod);
+                              }}
+                              className="lg:hidden absolute bottom-2 right-2 z-20 w-9 h-9 rounded-[2px] flex items-center justify-center shadow-sm cursor-pointer bg-tk-ink text-white dark:bg-tk-gold dark:text-tk-night"
+                              aria-label={`Add ${prod.name} to bag`}
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                                <path d="M6 7h12l-1 13H7L6 7z" />
+                                <path d="M9 7a3 3 0 0 1 6 0" />
+                                <path d="M12 11v5M9.5 13.5h5" />
+                              </svg>
+                            </button>
 
                             {/* Effortless Floating + Quick Add Pill on Hover */}
                             <div
-                              className={`absolute bottom-3 left-3 right-3 z-20 transition-all duration-300 ${
+                              className={`hidden lg:block absolute bottom-3 left-3 right-3 z-20 transition-all duration-300 ${
                                 isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
                               }`}
                             >
@@ -603,7 +616,7 @@ export default function BluorngCollectionPage({
                                 }}
                                 className="w-full py-2.5 text-[12px] uppercase tracking-[0.16em] font-medium rounded-[2px] shadow-lg transition-all duration-300 cursor-pointer bg-tk-ink/95 text-white hover:bg-tk-accent dark:bg-tk-gold dark:text-tk-night dark:hover:bg-tk-accent-night backdrop-blur-md flex items-center justify-center gap-1.5"
                               >
-                                <span>+ Quick Add</span>
+                                <span>Add to bag</span>
                               </button>
                             </div>
                           </div>
