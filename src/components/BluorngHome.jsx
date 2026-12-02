@@ -10,7 +10,8 @@ export default function BluorngHome() {
   useSEO({ title: page?.seo_title || null, description: page?.seo_description || null, image: page?.og_image || null, path: '/', jsonLd: organizationJsonLd(brand) });
   return (
     <div className="w-full text-tk-ink dark:text-white">
-      <CmsSections slug="home" />
+      {/* Until the sections arrive, hold the space of the hero so the page opens on it (not on the footer). */}
+      {page ? <CmsSections slug="home" /> : <div aria-busy="true" className="w-full h-screen min-h-[100dvh] -mt-[60px] sm:-mt-[68px] bg-[#0A0A0C]" />}
     </div>
   );
 }
