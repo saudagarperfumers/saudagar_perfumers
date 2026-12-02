@@ -1,3 +1,4 @@
+import FullImage from './FullImage.jsx';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Emphasis } from '../cms/emphasis';
@@ -109,21 +110,17 @@ export default function BluorngEditorial({ config = {} }) {
             whileInView="show"
             viewport={{ once: true, amount: 0.25 }}
             custom={2}
-            className="md:col-span-3 lg:col-span-5 relative overflow-hidden rounded-sm bg-[#F7F5F1] dark:bg-[#141318] p-7 sm:p-9 flex items-end"
+            className="md:col-span-3 lg:col-span-5 relative overflow-hidden rounded-sm bg-[#141318] p-7 sm:p-9 flex items-end min-h-[260px] text-white"
           >
             {sourcing.image && (
-              <div className="absolute right-[-8%] top-[-6%] w-[62%] aspect-square">
-                <img
-                  src={sourcing.image}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  className="w-full h-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.25)]"
-                />
-              </div>
+              <>
+                <FullImage src={sourcing.image} alt="" mode="cover" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/5" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              </>
             )}
-            <div className="relative">
-              <span className="block text-[12px] uppercase tracking-[0.22em] text-tk-accent-ink dark:text-tk-accent-night">{sourcing.kicker}</span>
+            <div className="relative max-w-[78%]">
+              <span className="block text-[12px] uppercase tracking-[0.22em] text-tk-gold">{sourcing.kicker}</span>
               <p className="mt-2 font-serif italic text-[24px] sm:text-[30px] leading-tight">{sourcing.title}</p>
             </div>
           </motion.div>
@@ -168,18 +165,13 @@ export default function BluorngEditorial({ config = {} }) {
                 whileInView="show"
                 viewport={{ once: true, amount: 0.3 }}
                 custom={i}
-                className="group relative text-left overflow-hidden rounded-sm bg-[#F7F5F1] dark:bg-[#141318] aspect-[4/5] cursor-pointer"
+                className="group relative text-left overflow-hidden rounded-sm bg-[#141318] aspect-[4/5] cursor-pointer border border-tk-gold-line/60 dark:border-tk-gold/50 text-white"
               >
-                {entry.image && <img
-                  src={entry.image}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  className="absolute inset-x-[12%] top-[10%] w-[76%] h-[62%] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.06] group-hover:-translate-y-1"
-                />}
+                {entry.image && <FullImage src={entry.image} alt="" mode="cover" imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.05]" />}
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7 flex items-end justify-between">
                   <div>
-                    <span className="block text-[12px] uppercase tracking-[0.2em] text-[#666666] dark:text-[#A09D96]">{entry.note}</span>
+                    <span className="block text-[12px] uppercase tracking-[0.2em] text-tk-gold">{entry.note}</span>
                     <span className="mt-1 block font-serif text-[26px] sm:text-[30px] leading-none">{entry.title}</span>
                   </div>
                   <span className="text-[18px] transition-transform duration-500 group-hover:translate-x-1">→</span>

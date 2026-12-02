@@ -13,6 +13,9 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
 });
 
+// The app decides where each page opens (top for new pages, the old place for Back), so the browser does not.
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>

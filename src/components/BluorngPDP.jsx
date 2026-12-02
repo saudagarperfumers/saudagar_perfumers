@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router';
 import { suggestListing } from '../lib/searchListing';
 import { galleryFrom, imageIndexFor, flyImageFor } from '../storefront/product/sizeImages';
 import { useShopWords } from '../cms/shopWords';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { formatINR as formatPrice } from '../lib/money';
 import BluorngProductCard from './BluorngProductCard.jsx';
 import FullImage from './FullImage.jsx';
 import BluorngProductReviews from './BluorngProductReviews.jsx';
 import NotifyMe from '../storefront/product/NotifyMe.jsx';
 import { StaggerContainer, StaggerItem } from './motion/ScrollReveal.jsx';
-import { useSmoothScroll } from './motion/SmoothScrollProvider.jsx';
 import { useProductDetail, useProductsBySlugs } from '../storefront/catalog/hooks';
 import { toLegacyProduct } from '../storefront/catalog/adapter';
 import { recordView } from '../storefront/catalog/recentlyViewed';
@@ -121,63 +120,25 @@ function PDPView({
   // "Vegan · Cruelty Free" shows only for products the admin switched on.
   const claims = [detail?.is_vegan && words.vegan, detail?.is_cruelty_free && words.cruelty_free].filter(Boolean);
   const [mobileImgIdx, setMobileImgIdx] = useState(0);
-  const trackRef = useRef(null);
-  const { scrollTo } = useSmoothScroll();
+  // Desktop: the photo column scrolls on its own, one photo per screen; the details column scrolls on its own.
+  const galleryRef = useRef(null);
 
-  // Ensure immediate scroll reset and state sync when PDP mounts or product changes
+  // A new product opens at its first photo.
   useEffect(() => {
-    window.scrollTo(0, 0);
-    if (window.__lenis) {
-      window.__lenis.scrollTo(0, { immediate: true });
-    }
     setActiveImgIdx(0);
     setMobileImgIdx(0);
+    galleryRef.current?.scrollTo({ top: 0 });
   }, [product.id]);
 
-  // Track scroll progress through the pinned hero section (Desktop)
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end']
-  });
+  const onGalleryScroll = () => {
+    const el = galleryRef.current;
+    if (el?.clientHeight) setActiveImgIdx(Math.round(el.scrollTop / el.clientHeight));
+  };
 
-  // Each photo holds still around its own stop (stop i at i / (n - 1) of the scroll), then slides to the next.
-  const numImgs = images.length;
-  const { keyframesInput, keyframesOutput } = useMemo(() => {
-    if (numImgs <= 1) return { keyframesInput: [0, 1], keyframesOutput: ['0%', '0%'] };
-    const hold = 0.2 / (numImgs - 1);
-    const input = [];
-    const output = [];
-    for (let i = 0; i < numImgs; i++) {
-      const stop = i / (numImgs - 1);
-      input.push(Math.max(0, stop - hold), Math.min(1, stop + hold));
-      output.push(`${-100 * i}%`, `${-100 * i}%`);
-    }
-    return { keyframesInput: input, keyframesOutput: output };
-  }, [numImgs]);
-
-  const yTransform = useTransform(scrollYProgress, keyframesInput, keyframesOutput);
-
-  // Sync the desktop active indicator dot based on scroll progress
-  useEffect(() => {
-    const unsubscribe = scrollYProgress.on('change', (latest) => {
-      setActiveImgIdx(numImgs > 1 ? Math.round(latest * (numImgs - 1)) : 0);
-    });
-    return () => unsubscribe();
-  }, [scrollYProgress, numImgs]);
-
-  // Desktop: scroll the page to photo n (the buy box stays pinned beside it)
+  // Desktop: show photo n in the photo column (the page itself does not move).
   const handleDotClick = (targetIdx) => {
-    if (!trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const trackTop = window.scrollY + rect.top;
-    const totalScrollable = trackRef.current.offsetHeight - window.innerHeight;
-    const targetRatio = numImgs > 1 ? targetIdx / (numImgs - 1) : 0;
-    const targetScrollY = trackTop + targetRatio * totalScrollable;
-    if (scrollTo) {
-      scrollTo(targetScrollY, { duration: 0.8 });
-    } else {
-      window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
-    }
+    const el = galleryRef.current;
+    if (el) el.scrollTo({ top: targetIdx * el.clientHeight, behavior: 'smooth' });
   };
 
   // Picking a size shows that size's bottle: the desktop gallery scrolls to it, the phone gallery switches to it.
@@ -294,31 +255,6 @@ function PDPView({
   };
 
   // Animations
-  const flaconHeroVariants = {
-    hidden: { scale: 0.92, y: 32, opacity: 0 },
-    visible: {
-      scale: 1,
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.65,
-        ease: [0.16, 1, 0.3, 1]
-      }
-    }
-  };
-
-  const auraVariants = {
-    hidden: { scale: 0.6, opacity: 0 },
-    visible: {
-      scale: 1,
-      opacity: 1,
-      transition: {
-        duration: 0.8,
-        ease: 'easeOut'
-      }
-    }
-  };
-
   const monographContainerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -351,34 +287,6 @@ function PDPView({
       animate="visible"
       className={`${isMobile ? 'w-full py-4' : 'py-6 max-w-[480px] w-full mx-auto'}`}
     >
-      {/* 0. Back and where this product sits in the shop */}
-      <motion.nav variants={monographItemVariants} aria-label="Breadcrumb" className="flex items-center gap-3 mb-6 text-[12.5px] min-w-0">
-        <button
-          type="button"
-          onClick={goBack}
-          className="hidden lg:inline-flex shrink-0 items-center gap-1.5 h-8 pl-2 pr-3 -ml-2 rounded-[2px] text-tk-ink dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-tk-accent"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
-          <span>Back</span>
-        </button>
-        <span className="hidden lg:block h-4 w-px shrink-0 bg-[#DDD6CE] dark:bg-white/15" aria-hidden />
-        <ol className="flex items-center gap-1.5 min-w-0 text-[#5C5C5C] dark:text-white/65">
-          <li className="shrink-0">
-            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">Home</a>
-          </li>
-          {primaryCategory && (
-            <>
-              <li aria-hidden className="shrink-0 text-[#A8A29C] dark:text-white/30">/</li>
-              <li className="truncate">
-                <a href={`/categories/${primaryCategory.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/categories/${primaryCategory.slug}`); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">
-                  {primaryCategory.name}
-                </a>
-              </li>
-            </>
-          )}
-        </ol>
-      </motion.nav>
-
       {/* 1. Scent family and gender, reviews on the right */}
       <motion.div variants={monographItemVariants} className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -625,81 +533,82 @@ function PDPView({
     <div className="w-full bg-[#FFFFFF] dark:bg-tk-night text-tk-ink dark:text-white transition-colors duration-300 flex flex-col font-sans select-none">
       
       {/* ============================================================== */}
+      {/* ================= Back and breadcrumb, above the product (every screen size) ================= */}
+      {/* ============================================================== */}
+      <nav aria-label="Breadcrumb" className="sticky top-[60px] sm:top-[68px] z-20 w-full bg-white/95 dark:bg-tk-night/95 backdrop-blur-md border-b border-tk-gold-line/60 dark:border-tk-gold/50">
+        <div className="h-11 px-4 sm:px-6 lg:px-10 flex items-center gap-3 text-[13px] min-w-0">
+          <button
+            type="button"
+            onClick={goBack}
+            className="shrink-0 inline-flex items-center gap-1.5 h-8 pl-2 pr-3 -ml-2 rounded-[2px] border border-tk-gold-line dark:border-tk-gold/80 text-tk-ink dark:text-white font-medium hover:bg-tk-ink hover:text-white dark:hover:bg-tk-gold dark:hover:text-tk-night transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-tk-accent"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
+            <span>Back</span>
+          </button>
+          <ol className="flex items-center gap-1.5 min-w-0 text-[#5C5C5C] dark:text-white/65">
+            <li className="shrink-0">
+              <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">Home</a>
+            </li>
+            {primaryCategory && (
+              <>
+                <li aria-hidden className="shrink-0 text-[#A8A29C] dark:text-white/30">/</li>
+                <li className="shrink-0">
+                  <a href={`/categories/${primaryCategory.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/categories/${primaryCategory.slug}`); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">
+                    {primaryCategory.name}
+                  </a>
+                </li>
+              </>
+            )}
+            <li aria-hidden className="shrink-0 text-[#A8A29C] dark:text-white/30">/</li>
+            <li className="truncate text-tk-ink dark:text-white" aria-current="page">{product.name}</li>
+          </ol>
+        </div>
+      </nav>
+
+      {/* ============================================================== */}
       {/* ================= 1. DESKTOP VIEW (>= lg) =================== */}
       {/* ============================================================== */}
+      {/* Photos (about 42%, so tall bottle photos fill it whole) and details, each scrolling on its own */}
       <div
-        ref={trackRef}
-        className="hidden lg:block relative w-full"
-        style={{ height: `${Math.max(1, images.length) * 100}vh` }}
+        className="hidden lg:grid w-full grid-cols-[minmax(0,42fr)_minmax(0,58fr)]"
+        style={{ height: 'calc(100vh - var(--site-header-h, 68px) - 44px)' }}
       >
-        {/* Sticky 100vh Split-Screen Viewport */}
-        <div
-          className="sticky w-full overflow-hidden grid grid-cols-2 z-10"
-          style={{ top: 'var(--site-header-h, 68px)', height: 'calc(100vh - var(--site-header-h, 68px))' }}
-        >
-          
-          {/* Left Half: Pedestal with Parallax Vertical Images */}
-          <div className="bg-[#F8F8F8] dark:bg-[#141318] border-r border-tk-gold-line/60 dark:border-tk-gold/50 h-full relative overflow-hidden flex flex-col justify-between transition-colors duration-300">
-            
-            {/* Vertical Animated Flacon Stack (Driven by Desktop Scroll) */}
-            <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
-              <motion.div
-                style={{ y: yTransform }}
-                className="w-full h-full flex flex-col will-change-transform"
-              >
-                {images.map((img, idx) => (
-                  <div key={idx} className="w-full h-full shrink-0 relative overflow-hidden">
-                    {/* Full-size photo: fills the whole half (wide photos sit whole over a soft blur of themselves) */}
-                    <motion.div
-                      key={`${product.id}-${idx}`}
-                      variants={idx === 0 ? flaconHeroVariants : undefined}
-                      initial={idx === 0 ? "hidden" : undefined}
-                      animate={idx === 0 ? "visible" : undefined}
-                      className="absolute inset-0"
-                    >
-                      <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} mode="contain" />
-                    </motion.div>
-                  </div>
-                ))}
-              </motion.div>
+        {/* Photo column: one full-size photo per screen, snapping */}
+        <div className="relative h-full border-r border-tk-gold-line/60 dark:border-tk-gold/50 bg-[#F8F8F8] dark:bg-[#141318]">
+          <div
+            ref={galleryRef}
+            onScroll={onGalleryScroll}
+            data-lenis-prevent="true"
+            className="h-full overflow-y-auto overscroll-contain snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((img, idx) => (
+              <div key={`${product.id}-${idx}`} className="relative w-full h-full snap-start overflow-hidden">
+                <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} mode="cover" imgClassName="object-[50%_45%]" />
+              </div>
+            ))}
+          </div>
+
+          {/* Which photo: dots on the right edge */}
+          {images.length > 1 && (
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center gap-1 rounded-full bg-black/35 backdrop-blur-sm py-1.5 select-none">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleDotClick(idx)}
+                  className="group/dot w-7 py-1.5 flex justify-center cursor-pointer"
+                  aria-label={`View photo ${idx + 1}`}
+                  aria-current={activeImgIdx === idx ? 'true' : undefined}
+                >
+                  <span className={`block w-1.5 rounded-full transition-all ${activeImgIdx === idx ? 'h-6 bg-tk-gold' : 'h-1.5 bg-white/75 group-hover/dot:bg-white'}`} />
+                </button>
+              ))}
             </div>
+          )}
+        </div>
 
-            {/* Pinned Bottom Dots Indicator */}
-            {images.length > 1 && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: 'easeOut', delay: 0.3 }}
-                className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center select-none pointer-events-auto rounded-full bg-black/35 backdrop-blur-sm px-1"
-              >
-                {images.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleDotClick(idx)}
-                    className="group/dot h-8 px-2.5 flex items-center cursor-pointer"
-                    aria-label={`View photo ${idx + 1}`}
-                    aria-current={activeImgIdx === idx ? 'true' : undefined}
-                  >
-                    <span
-                      className={`block h-1.5 rounded-full transition-all ${
-                        activeImgIdx === idx
-                          ? 'w-6 bg-tk-accent dark:bg-tk-accent-night'
-                          : 'w-1.5 bg-white/70 group-hover/dot:bg-white'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </div>
-
-          {/* Right Half: Editorial Details (Pinned with internal scroll) */}
-          <div className="bg-[#FFFFFF] dark:bg-tk-night h-full flex flex-col p-10 xl:p-14 transition-colors duration-300 overflow-y-auto">
-            
-            {/* Buy box, centred in the space beside the bottle */}
-            <div className="my-auto w-full">{renderMonographDetails(false)}</div>
-          </div>
-
+        {/* Details column: scrolls on its own */}
+        <div data-lenis-prevent="true" className="h-full overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-tk-night px-10 xl:px-16 transition-colors duration-300">
+          <div className="min-h-full flex flex-col justify-center py-10">{renderMonographDetails(false)}</div>
         </div>
       </div>
 
@@ -712,16 +621,6 @@ function PDPView({
         <div className="relative w-full aspect-[4/5] max-h-[78vh] bg-[#F8F8F8] dark:bg-[#141318] flex items-center justify-center overflow-hidden border-b border-tk-gold-line/60 dark:border-tk-gold/50 select-none">
           {/* Ambient Warm Studio Aura */}
           <div className="absolute w-56 h-56 rounded-full bg-amber-400/15 dark:bg-tk-accent-night/12 blur-3xl pointer-events-none" />
-
-          {/* Back, on phones (desktop has it beside the breadcrumb) */}
-          <button
-            type="button"
-            onClick={goBack}
-            className="absolute top-3 left-3 z-30 h-9 pl-2 pr-3 inline-flex items-center gap-1 rounded-[2px] bg-white/90 dark:bg-black/60 text-tk-ink dark:text-white text-[12.5px] shadow-xs backdrop-blur-xs cursor-pointer"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
-            <span>Back</span>
-          </button>
 
           {/* Swipeable Flacon Image Container with Horizontal Left/Right Drag */}
           <div className="absolute inset-0 touch-pan-y">

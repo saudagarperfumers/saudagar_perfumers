@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { AnimatePresence } from 'framer-motion';
 import BluorngAnnouncementBar from './components/BluorngAnnouncementBar.jsx';
 import BluorngHeader from './components/BluorngHeader.jsx';
@@ -64,6 +64,7 @@ import { PRIVATE_VIEWS, pageTitle } from './lib/pageTitles';
 export default function App() {
   // The URL is the source of truth for which page is showing (src/app/routes.ts).
   const location = useLocation();
+  const navigationType = useNavigationType();
   const routerNavigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const brandBlock = useBlock('brand');
@@ -107,6 +108,39 @@ export default function App() {
     const t = setTimeout(() => trackPageView(location.pathname, document.title), 300);
     return () => clearTimeout(t);
   }, [location.pathname, ga4Id, gtmId]);
+
+  // Where each page was scrolled to, so Back returns to the same place.
+  const scrollMemory = React.useRef(new Map());
+  const lastKey = React.useRef(location.key);
+  useEffect(() => {
+    const remember = () => scrollMemory.current.set(lastKey.current, window.scrollY);
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, []);
+  // A new page opens at the top; Back/Forward returns to where that page was. The smooth scroller keeps its own
+  // position, so it is moved too (otherwise a new page could open at the old page's footer).
+  useEffect(() => {
+    lastKey.current = location.key;
+    const jump = (y) => {
+      window.scrollTo(0, y);
+      window.__lenis?.scrollTo(y, { immediate: true, force: true });
+    };
+    const saved = navigationType === 'POP' ? scrollMemory.current.get(location.key) : undefined;
+    if (saved == null) {
+      jump(0);
+      return undefined;
+    }
+    // The page's content may still be loading: try again until it is tall enough.
+    let tries = 0;
+    const t = setInterval(() => {
+      tries += 1;
+      if (document.documentElement.scrollHeight - window.innerHeight >= saved || tries > 20) {
+        jump(saved);
+        clearInterval(t);
+      }
+    }, 100);
+    return () => clearInterval(t);
+  }, [location.key]);
   const [wishlist, setWishlist] = useState(getStoredWishlist());
   useWishlistSync(wishlist, (next) => {
     setWishlist(next);
