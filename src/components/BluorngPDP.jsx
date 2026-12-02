@@ -568,22 +568,22 @@ function PDPView({
       {/* ============================================================== */}
       {/* ================= 1. DESKTOP VIEW (>= lg) =================== */}
       {/* ============================================================== */}
-      {/* Photos (about 42%, so tall bottle photos fill it whole) and details, each scrolling on its own */}
-      <div
-        className="hidden lg:grid w-full grid-cols-[minmax(0,42fr)_minmax(0,58fr)]"
-        style={{ height: 'calc(100vh - var(--site-header-h, 68px) - 44px)' }}
-      >
-        {/* Photo column: one full-size photo per screen, snapping */}
-        <div className="relative h-full border-r border-tk-gold-line/60 dark:border-tk-gold/50 bg-[#F8F8F8] dark:bg-[#141318]">
+      {/* Photos stay in view and scroll on their own; the details, and everything below them, scroll with the page */}
+      <div className="hidden lg:grid w-full grid-cols-2 items-start">
+        {/* Photo column: one whole photo per screen over a soft blur of itself, snapping */}
+        <div
+          className="sticky border-r border-tk-gold-line/60 dark:border-tk-gold/50 bg-[#F8F8F8] dark:bg-[#141318]"
+          style={{ top: 'calc(var(--site-header-h, 68px) + 44px)', height: 'calc(100vh - var(--site-header-h, 68px) - 44px)' }}
+        >
           <div
             ref={galleryRef}
             onScroll={onGalleryScroll}
             data-lenis-prevent="true"
-            className="h-full overflow-y-auto overscroll-contain snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="h-full overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((img, idx) => (
               <div key={`${product.id}-${idx}`} className="relative w-full h-full snap-start overflow-hidden">
-                <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} mode="cover" imgClassName="object-[50%_45%]" />
+                <FullImage src={img} alt={`${product.name} perspective ${idx + 1}`} eager={idx === 0} mode="contain" />
               </div>
             ))}
           </div>
@@ -606,9 +606,12 @@ function PDPView({
           )}
         </div>
 
-        {/* Details column: scrolls on its own */}
-        <div data-lenis-prevent="true" className="h-full overflow-y-auto overscroll-contain bg-[#FFFFFF] dark:bg-tk-night px-10 xl:px-16 transition-colors duration-300">
-          <div className="min-h-full flex flex-col justify-center py-10">{renderMonographDetails(false)}</div>
+        {/* Details column: scrolls with the page */}
+        <div
+          className="bg-[#FFFFFF] dark:bg-tk-night px-10 xl:px-16 py-10 flex flex-col justify-center transition-colors duration-300"
+          style={{ minHeight: 'calc(100vh - var(--site-header-h, 68px) - 44px)' }}
+        >
+          {renderMonographDetails(false)}
         </div>
       </div>
 
