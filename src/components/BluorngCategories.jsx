@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import FullImage from './FullImage.jsx';
 import { useGo } from '../cms/useSite';
 
 // 6 Curated Categories - Pure, Minimal Haute Luxury Olfactory Families
@@ -36,121 +37,72 @@ export default function BluorngCategories({ config = {} }) {
           </button>
         </div>
 
-        {/* ================= DESKTOP: MINIMAL EXPANDING PAVILION ================= */}
-        <div className="hidden xl:flex h-[350px] w-full rounded-[2px] bg-[#F8F7F4] dark:bg-[#141318] overflow-hidden p-1.5 gap-1.5 transition-colors duration-300">
+        {/* ================= DESKTOP: EXPANDING TILES, EACH A FULL PHOTO ================= */}
+        <div className="hidden xl:flex h-[380px] w-full gap-1.5">
           {CATEGORY_ITEMS.map((item, idx) => {
             const isExpanded = activeIdx === idx;
-
             return (
               <motion.div
                 key={item.id}
                 layout
-                onClick={() => {
-                  if (isExpanded) {
-                    onSelectCategory(item.link);
-                  } else {
-                    setActiveIdx(idx);
-                  }
-                }}
+                onClick={() => (isExpanded ? onSelectCategory(item.link) : setActiveIdx(idx))}
                 onMouseEnter={() => setActiveIdx(idx)}
-                transition={{
-                  layout: { duration: 0.4, ease: [0.16, 1, 0.3, 1] }
-                }}
-                className={`relative flex flex-col justify-between overflow-hidden cursor-pointer transition-colors duration-300 rounded-[2px] ${
-                  isExpanded ? 'flex-[3.2] bg-[#FFFFFF] dark:bg-[#1C1A22] shadow-sm' : 'flex-1 bg-transparent hover:bg-white/50 dark:hover:bg-white/5'
+                transition={{ layout: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+                className={`group relative overflow-hidden cursor-pointer rounded-[2px] border ${
+                  isExpanded ? 'flex-[3.2] border-tk-gold' : 'flex-1 border-tk-gold/40 hover:border-tk-gold/80'
                 }`}
               >
-                {/* Numeral and count top row */}
-                <div className="px-4 py-3 flex items-center justify-between text-[#666666] dark:text-white/50">
-                  <span className={`text-[12px] font-mono tracking-wider transition-colors ${isExpanded ? 'text-tk-accent-ink dark:text-tk-accent-night' : 'text-[#707070] dark:text-white/60'}`}>
-                    {item.numeral}
-                  </span>
-                  <span className="text-[11.5px] uppercase tracking-wider text-[#6B6B6B] dark:text-white/60">
-                    {(item.count_label || '').split(' ')[0]}
-                  </span>
+                {/* The photo fills the tile; a dark fade keeps the words readable */}
+                <FullImage src={item.image} alt="" mode="cover" imgClassName="transition-transform duration-700 ease-out group-hover:scale-105" />
+                <div
+                  aria-hidden
+                  className={`absolute inset-0 transition-opacity duration-500 ${
+                    isExpanded ? 'bg-gradient-to-r from-black/85 via-black/50 to-black/0' : 'bg-gradient-to-t from-black/85 via-black/40 to-black/20'
+                  }`}
+                />
+
+                {/* Numeral and count */}
+                <div className="relative z-10 px-4 py-3 flex items-center justify-between text-white/80">
+                  <span className={`text-[12px] font-mono tracking-wider ${isExpanded ? 'text-tk-gold' : ''}`}>{item.numeral}</span>
+                  <span className="text-[11.5px] uppercase tracking-wider">{(item.count_label || '').split(' ')[0]}</span>
                 </div>
 
-                {/* ================= EXPANDED STATE ================= */}
                 {isExpanded ? (
                   <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25, delay: 0.05 }}
-                    className="relative z-10 flex-1 px-6 py-4 flex items-center justify-between gap-6"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: 0.08 }}
+                    className="absolute inset-x-0 bottom-0 z-10 p-6 max-w-[70%] text-white"
                   >
-                    {/* Left: Details */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between h-full py-1">
-                      <div>
-                        <span className="text-[11.5px] uppercase tracking-[0.14em] text-tk-accent-ink dark:text-tk-accent-night font-medium block mb-0.5">
-                          {item.concentration}
-                        </span>
-                        <h3 className="text-[22px] sm:text-[25px] font-normal uppercase tracking-tight text-tk-ink dark:text-white leading-tight">
-                          {item.title}
-                        </h3>
-                        <p className="text-[12px] text-[#5F5F5F] dark:text-white/60 mt-0.5">
-                          {item.subtitle}
-                        </p>
-                        <p className="text-[12px] text-[#555555] dark:text-white/70 leading-relaxed mt-1.5 line-clamp-2 max-w-sm font-normal">
-                          {item.description}
-                        </p>
-
-                        <p className="text-[12px] uppercase tracking-wider text-[#666666] dark:text-white/50 mt-2.5">
-                          {config.notes_label} <span className="text-[#333333] dark:text-white/90 font-medium">{item.notes}</span>
-                        </p>
-                      </div>
-
-                      {/* Minimal CTA */}
-                      <div className="pt-2 flex items-center flex-wrap gap-x-3 gap-y-1">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectCategory(item.link);
-                          }}
-                          className="text-[12px] uppercase tracking-[0.12em] text-tk-ink dark:text-white hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors flex items-center gap-1.5 font-medium cursor-pointer whitespace-nowrap border-b border-current pb-0.5"
-                        >
-                          <span>{config.cta_label}</span>
-                          <span className="text-[12.5px]">→</span>
-                        </button>
-                        <span className="text-[11.5px] uppercase tracking-wider text-[#6B6B6B] dark:text-white/60 whitespace-nowrap">
-                          {item.count_label}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Right: Centered Flacon Showcase */}
-                    <div className="w-[170px] h-full flex items-center justify-center shrink-0">
-                      <motion.img
-                        src={item.image}
-                        alt={item.title}
-                        initial={{ scale: 0.94 }}
-                        animate={{ scale: 1 }}
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                        className="max-h-[190px] object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.18)]"
-                      />
+                    {item.concentration && <span className="text-[11.5px] uppercase tracking-[0.14em] text-tk-gold font-medium block mb-1">{item.concentration}</span>}
+                    <h3 className="text-[26px] font-normal uppercase tracking-tight leading-tight">{item.title}</h3>
+                    {item.subtitle && <p className="text-[12.5px] text-white/80 mt-1">{item.subtitle}</p>}
+                    {item.description && <p className="text-[12.5px] text-white/75 leading-relaxed mt-1.5 line-clamp-2 max-w-sm">{item.description}</p>}
+                    {item.notes && (
+                      <p className="text-[12px] uppercase tracking-wider text-white/70 mt-2.5">
+                        {config.notes_label} <span className="text-white font-medium">{item.notes}</span>
+                      </p>
+                    )}
+                    <div className="pt-4 flex items-center flex-wrap gap-x-4 gap-y-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectCategory(item.link);
+                        }}
+                        className="h-10 px-5 inline-flex items-center gap-2 bg-tk-gold text-tk-night text-[12px] uppercase tracking-[0.12em] font-semibold rounded-[2px] hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <span>{config.cta_label || 'Shop now'}</span>
+                        <span>→</span>
+                      </button>
+                      <span className="text-[12px] uppercase tracking-wider text-white/75 whitespace-nowrap">{item.count_label}</span>
                     </div>
                   </motion.div>
                 ) : (
-                  /* ================= COLLAPSED VERTICAL COLUMN ================= */
-                  <div className="relative z-10 flex-1 flex flex-col justify-between items-center py-4 px-2">
-                    {/* Small preview image */}
-                    <div className="w-full flex-1 flex items-center justify-center opacity-70 group-hover:opacity-100 transition-opacity">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="max-h-[95px] object-contain filter drop-shadow-[0_3px_6px_rgba(0,0,0,0.1)]"
-                      />
-                    </div>
-
-                    {/* Vertical Category Title */}
-                    <div className="py-3 flex flex-col items-center justify-center gap-1 min-h-0">
-                      <span className="text-[12px] font-normal uppercase tracking-[0.14em] text-[#444444] dark:text-white/70 group-hover:text-tk-ink dark:group-hover:text-white whitespace-nowrap [writing-mode:vertical-rl] rotate-180 max-h-[210px] overflow-hidden text-ellipsis block transition-colors">
-                        {item.title}
-                      </span>
-                    </div>
-
-                    {/* Bottom minimal dash */}
-                    <div className="w-2.5 h-[1px] bg-[#CCCCCC] dark:bg-white/20" />
+                  <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center pb-5">
+                    <span className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-white whitespace-nowrap [writing-mode:vertical-rl] rotate-180 max-h-[230px] overflow-hidden text-ellipsis">
+                      {item.title}
+                    </span>
+                    <span className="mt-3 w-4 h-[2px] bg-tk-gold" />
                   </div>
                 )}
               </motion.div>
@@ -158,34 +110,22 @@ export default function BluorngCategories({ config = {} }) {
           })}
         </div>
 
-        {/* ================= MOBILE: PURE ULTRA-MINIMAL 2-COLUMN FLACON GRID ================= */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-3.5 sm:gap-x-5 gap-y-6 xl:hidden">
+        {/* ================= PHONES AND TABLETS: A GRID OF FULL PHOTOS ================= */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 xl:hidden">
           {CATEGORY_ITEMS.map((item) => (
-            <div
+            <button
               key={item.id}
+              type="button"
               onClick={() => onSelectCategory(item.link)}
-              className="flex flex-col group cursor-pointer select-none active:opacity-75 transition-opacity"
+              className="group relative w-full aspect-[4/5] overflow-hidden rounded-[2px] border border-tk-gold-line dark:border-tk-gold/60 text-left cursor-pointer select-none active:opacity-80"
             >
-              {/* Clean Soft Pedestal Stage (No heavy borders, no box-in-box, pure flacon) */}
-              <div className="w-full aspect-square rounded-[2px] bg-[#F8F7F5] dark:bg-[#141318] flex items-center justify-center p-4 relative overflow-hidden transition-colors">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="max-h-[110px] w-auto object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)] group-hover:scale-105 transition-transform duration-300"
-                  loading="lazy"
-                />
-              </div>
-
-              {/* Minimal Clean Typography: Title & Count */}
-              <div className="pt-2 text-center flex flex-col items-center">
-                <h3 className="text-[12.5px] font-medium uppercase tracking-[0.1em] text-tk-ink dark:text-white line-clamp-1">
-                  {item.title}
-                </h3>
-                <span className="text-[12px] tracking-wider uppercase text-[#666666] dark:text-[#88857F] mt-0.5">
-                  {item.count_label}
-                </span>
-              </div>
-            </div>
+              <FullImage src={item.image} alt="" mode="cover" imgClassName="transition-transform duration-500 group-hover:scale-105" />
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              <span className="absolute inset-x-0 bottom-0 p-3 text-white">
+                <span className="block text-[13px] font-semibold uppercase tracking-[0.08em] leading-tight">{item.title}</span>
+                <span className="block mt-0.5 text-[11.5px] uppercase tracking-wider text-tk-gold">{item.count_label}</span>
+              </span>
+            </button>
           ))}
         </div>
 

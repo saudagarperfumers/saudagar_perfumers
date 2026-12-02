@@ -1,3 +1,4 @@
+import FullImage from './FullImage.jsx';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useGo } from '../cms/useSite';
@@ -40,42 +41,20 @@ export default function BluorngGalleryHero({ config = {} }) {
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => go(tile.link)}
-                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-lg bg-[#F8F7F4] dark:bg-[#141318] transition-all duration-300"
+                className="group relative cursor-pointer w-full aspect-[4/5] sm:aspect-[3/4] overflow-hidden rounded-[2px] border border-tk-gold-line/70 dark:border-tk-gold/60 bg-[#141318] text-white"
               >
-                {/* Curator Placard Above Image */}
-                <div className="px-5 py-3.5 bg-transparent flex items-center justify-between">
-                  <div>
-                    <span className="text-[11.5px] font-normal tracking-[0.1em] text-tk-accent-ink dark:text-tk-accent-night uppercase block">
-                      {tile.kicker}
-                    </span>
-                    <h3 className="text-[13px] sm:text-[14px] font-medium tracking-[0.03em] uppercase text-tk-ink dark:text-white group-hover:text-tk-accent dark:group-hover:text-tk-accent-night transition-colors duration-200 mt-0.5">
-                      {tile.title}
-                    </h3>
-                  </div>
+                {/* The photo fills the tile */}
+                <FullImage src={tile.image} alt={tile.title} mode="cover" imgClassName="transition-transform duration-700 ease-out group-hover:scale-105" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/0 pointer-events-none" />
 
-                  <div className="w-7 h-7 rounded-[2px] bg-white/80 dark:bg-white/10 group-hover:bg-tk-ink dark:group-hover:bg-tk-gold dark:group-hover:text-tk-night text-tk-ink dark:text-white group-hover:text-white flex items-center justify-center text-[12.5px] transition-all duration-200 shadow-xs">
-                    ↗
-                  </div>
-                </div>
+                <span aria-hidden className="absolute top-3 right-3 z-10 w-8 h-8 rounded-[2px] bg-black/40 backdrop-blur-sm text-white group-hover:bg-tk-gold group-hover:text-tk-night flex items-center justify-center text-[13px] transition-colors">
+                  ↗
+                </span>
 
-                {/* Tile Image with Responsive Picture */}
-                <div className="relative w-full aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-tk-ink m-2 mb-2 rounded-md">
-                  <img
-                    src={tile.image}
-                    alt={tile.title}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out filter brightness-[0.94] group-hover:brightness-100"
-                    loading="lazy"
-                  />
-
-                  {/* Subtle Cinematic Vignette */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
-
-                  {/* Curatorial Subtitle */}
-                  <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none">
-                    <p className="text-[12px] font-normal text-white/90 uppercase tracking-widest drop-shadow-sm">
-                      {tile.subtitle}
-                    </p>
-                  </div>
+                <div className="absolute inset-x-0 bottom-0 z-10 p-5">
+                  {tile.kicker && <span className="block text-[11.5px] tracking-[0.14em] uppercase text-tk-gold">{tile.kicker}</span>}
+                  <h3 className="mt-1 text-[18px] sm:text-[20px] font-medium tracking-[0.02em] uppercase leading-tight">{tile.title}</h3>
+                  {tile.subtitle && <p className="mt-1 text-[12.5px] text-white/80 leading-snug">{tile.subtitle}</p>}
                 </div>
               </motion.div>
             </StaggerItem>
