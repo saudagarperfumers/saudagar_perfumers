@@ -47,25 +47,38 @@ function ProductGrid({ eyebrow, heading, items, product }) {
 export function ProductCompositionSection({ config = {} }) {
   const { product } = useSectionContext();
   if (!product) return null;
+  const notes = product.detail.notes;
+  const showNotes = config.show_notes !== false && ['top', 'heart', 'base'].some((k) => (notes?.[k] ?? []).length > 0);
+  const showAccords = config.show_accords !== false && (product.accords?.length ?? 0) > 0;
+  const hasLeft = showNotes || showAccords;
   return (
     <div className="w-full bg-[#FFFFFF] dark:bg-tk-night border-t border-tk-gold-line/60 dark:border-tk-gold/50 px-6 sm:px-10 lg:px-16 py-14 sm:py-16 transition-colors duration-300">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {(config.eyebrow || config.heading) && (
-          <div className="mb-6">
-            {config.eyebrow && <span className="text-[12px] uppercase tracking-[0.14em] text-[#5F5F5F] dark:text-[#999999]">{config.eyebrow}</span>}
-            {config.heading && <h2 className="text-[22px] sm:text-[26px] font-normal tracking-[-0.015em] text-tk-ink dark:text-white mt-1">{config.heading}</h2>}
+          <div className="mb-8">
+            {config.eyebrow && <span className="text-[12px] uppercase tracking-[0.16em] text-tk-accent-ink dark:text-tk-gold font-medium">{config.eyebrow}</span>}
+            {config.heading && <h2 className="text-[22px] sm:text-[28px] font-normal tracking-[-0.015em] text-tk-ink dark:text-white mt-1">{config.heading}</h2>}
+            <span aria-hidden className="block mt-3 w-12 h-[2px] bg-tk-gold-line dark:bg-tk-gold" />
           </div>
         )}
-        {config.show_notes !== false && <NotePyramid notes={product.detail.notes} />}
-        {config.show_accords !== false && <AccordBars accords={product.accords} />}
-        <ProductAccordions
-          detail={product.detail}
-          selectedSize={product.selectedSize}
-          openAccordion={product.openAccordion}
-          onToggle={product.toggleAccordion}
-          sampleCopy={product.sampleCopy}
-          etaText={product.etaText}
-        />
+        <div className={`grid grid-cols-1 gap-8 lg:gap-10 items-start ${hasLeft ? 'lg:grid-cols-12' : ''}`}>
+          {hasLeft && (
+            <div className="lg:col-span-7 xl:col-span-8 space-y-6 min-w-0">
+              {showNotes && <NotePyramid notes={product.detail.notes} />}
+              {showAccords && <AccordBars accords={product.accords} />}
+            </div>
+          )}
+          <div className={`min-w-0 rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/45 bg-[#FFFDF8] dark:bg-white/[0.02] px-5 sm:px-6 py-2 ${hasLeft ? 'lg:col-span-5 xl:col-span-4' : 'max-w-3xl'}`}>
+            <ProductAccordions
+              detail={product.detail}
+              selectedSize={product.selectedSize}
+              openAccordion={product.openAccordion}
+              onToggle={product.toggleAccordion}
+              sampleCopy={product.sampleCopy}
+              etaText={product.etaText}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

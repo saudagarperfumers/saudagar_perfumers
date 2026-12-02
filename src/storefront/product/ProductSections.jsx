@@ -18,19 +18,23 @@ export function NotePyramid({ notes }) {
   const tiers = TIERS.filter((t) => (notes?.[t.key] ?? []).length > 0);
   if (tiers.length === 0) return null;
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 mb-10">
-      {tiers.map((t) => (
-        <div key={t.key}>
-          <p className="text-[12px] uppercase tracking-[0.16em] text-tk-accent-ink dark:text-tk-accent-night font-medium">{t.label}</p>
-          <p className="text-[12px] text-[#6B6B6B] dark:text-white/60 mb-3">{t.hint}</p>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {tiers.map((t, i) => (
+        <div key={t.key} className="relative rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/45 bg-[#FFFDF8] dark:bg-white/[0.02] p-5 pt-6">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-tk-gold" />
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-serif text-[22px] leading-none text-tk-gold-line dark:text-tk-gold">{String(i + 1).padStart(2, '0')}</span>
+            <p className="text-[12px] uppercase tracking-[0.16em] text-tk-accent-ink dark:text-tk-gold font-semibold">{t.label}</p>
+          </div>
+          <p className="text-[12px] text-[#6B6B6B] dark:text-white/60 mt-1 mb-4">{t.hint}</p>
           <ul className="space-y-2.5">
             {notes[t.key].map((n) => (
               <li key={n.slug}>
                 <Link to={`/notes/${n.slug}`} className="group flex items-center gap-3 text-[13px] text-tk-ink dark:text-white hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors">
                   {n.image ? (
-                    <img src={n.image} alt="" loading="lazy" className="w-9 h-9 object-cover rounded-full bg-[#F4F3EE] dark:bg-white/5 shrink-0" />
+                    <img src={n.image} alt="" loading="lazy" className="w-9 h-9 object-cover rounded-full bg-[#F4F3EE] dark:bg-white/5 border border-tk-gold-line/50 dark:border-tk-gold/40 shrink-0" />
                   ) : (
-                    <span className="w-9 h-9 rounded-full bg-[#F4F3EE] dark:bg-white/5 shrink-0 flex items-center justify-center text-[12px] text-tk-accent-ink dark:text-tk-accent-night">
+                    <span className="w-9 h-9 rounded-full bg-[#F6EFD9] dark:bg-tk-gold/10 border border-tk-gold-line/50 dark:border-tk-gold/40 shrink-0 flex items-center justify-center text-[12px] font-semibold text-tk-accent-ink dark:text-tk-gold">
                       {n.name.charAt(0)}
                     </span>
                   )}
@@ -49,19 +53,20 @@ export function NotePyramid({ notes }) {
 export function AccordBars({ accords }) {
   if (!accords || accords.length === 0) return null;
   return (
-    <div className="mb-10">
-      <p className="text-[12px] uppercase tracking-[0.16em] text-[#5F5F5F] dark:text-[#999999] mb-3">Main Accords</p>
-      <div className="space-y-2">
+    <div className="relative rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/45 bg-[#FFFDF8] dark:bg-white/[0.02] p-5 pt-6">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-tk-gold" />
+      <p className="text-[12px] uppercase tracking-[0.16em] text-tk-accent-ink dark:text-tk-gold font-semibold mb-4">Main Accords</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
         {accords.map((a) => (
-          <div key={a.slug} className="flex items-center gap-3">
-            <span className="w-24 shrink-0 text-[12.5px] text-[#333333] dark:text-[#CCCCCC]">{a.label}</span>
-            <div className="flex-1 h-[6px] bg-[#F0EEEA] dark:bg-white/10">
+          <div key={a.slug} className="flex items-center gap-3 min-w-0">
+            <span className="w-24 shrink-0 text-[12.5px] text-[#333333] dark:text-[#CCCCCC] truncate">{a.label}</span>
+            <div className="flex-1 h-[6px] rounded-full overflow-hidden bg-tk-gold/15">
               <motion.div
                 initial={{ width: 0 }}
                 whileInView={{ width: `${a.strength ?? 60}%` }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full bg-tk-accent dark:bg-tk-accent-night"
+                className="h-full rounded-full bg-tk-gold-line dark:bg-tk-gold"
               />
             </div>
           </div>
