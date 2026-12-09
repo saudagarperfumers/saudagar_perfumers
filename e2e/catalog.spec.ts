@@ -28,13 +28,13 @@ test('unknown product shows the 404', async ({ page }) => {
 test('category page lists its perfumes', async ({ page }) => {
   await page.goto('/product-category/floral-perfumes/');
   await expect(page.getByText(/Floral Perfumes/i).first()).toBeVisible();
-  await expect(page.getByText(/^7\s*perfumes$/i)).toBeVisible();
+  await expect(page.getByText(/^7\s*perfumes$/i).first()).toBeVisible(); // the toolbar and the filter panel both show the count
 });
 
 test('filters are saved in the URL and narrow the results', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/shop/');
-  await expect(page.getByText(/^102\s*perfumes$/i)).toBeVisible();
+  await expect(page.getByText(/^102\s*perfumes$/i).first()).toBeVisible();
   await page.getByRole('button', { name: /Occasion & ritual/i }).first().click();
   await page.getByText('Royal Gala & Evening', { exact: true }).first().click();
   await expect(page).toHaveURL(/occasion=evening/);
@@ -46,7 +46,7 @@ test('filters are saved in the URL and narrow the results', async ({ page }) => 
 test('search finds products by note', async ({ page }) => {
   await page.goto('/search/?q=bergamot');
   await expect(page.getByRole('heading', { name: /Results for “bergamot”/ })).toBeVisible();
-  await expect(page.getByText(/^[1-9]\d*\s*perfumes?$/i)).toBeVisible();
+  await expect(page.getByText(/^[1-9]\d*\s*perfumes?$/i).first()).toBeVisible();
 });
 
 test('notes library links to note pages', async ({ page }) => {

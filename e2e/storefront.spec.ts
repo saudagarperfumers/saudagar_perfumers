@@ -48,7 +48,7 @@ test('the old site addresses open real pages', async ({ page }) => {
   await expect(page.getByText('Your Bag is Currently Empty')).toBeVisible();
   await page.goto('/track-order/');
   await page.getByLabel('Order number').fill('SAU-1');
-  await page.getByLabel('Email').fill('nobody@example.com');
+  await page.getByLabel('Email', { exact: true }).fill('nobody@example.com');
   await page.getByRole('button', { name: 'Track' }).click();
   await expect(page.getByRole('alert')).toContainText('couldn’t find an order');
   await page.goto('/my-account');
