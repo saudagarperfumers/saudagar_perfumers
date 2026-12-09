@@ -98,7 +98,7 @@ describe('SchemaForm', () => {
     const spy = vi.fn();
     render(<Harness fields={[{ key: 'cta', label: 'Button goes to', type: 'link' }]} initial={{}} spy={spy} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Shop page' }));
-    expect(spy).toHaveBeenLastCalledWith({ cta: { type: 'path', value: '/shop' } });
+    expect(spy).toHaveBeenLastCalledWith({ cta: { type: 'path', value: '/shop/' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Other website' }));
     fireEvent.change(screen.getByLabelText('Button goes to: website address'), { target: { value: 'https://instagram.com/saudagar' } });
     expect(spy).toHaveBeenLastCalledWith({ cta: { type: 'url', value: 'https://instagram.com/saudagar' } });

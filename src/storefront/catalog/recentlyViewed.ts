@@ -1,6 +1,7 @@
 const KEY = 'saudagar_recently_viewed';
 
-export function pushRecent(list: string[], slug: string, max = 8): string[] {
+// Enough for the Recently viewed page (/recently-view-products/); product pages show the first few.
+export function pushRecent(list: string[], slug: string, max = 24): string[] {
   const clean = Array.isArray(list) ? list.filter((s) => typeof s === 'string' && s !== slug) : [];
   return [slug, ...clean].slice(0, max);
 }

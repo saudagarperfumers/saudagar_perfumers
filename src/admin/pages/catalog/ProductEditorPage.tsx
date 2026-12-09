@@ -27,6 +27,7 @@ import {
 import { useSetting } from '../../../lib/bootstrap';
 import { FieldInput } from '../../cms/SchemaForm';
 import { loadAdminProduct, OPTION_KINDS, rpc, throwIf, useCategories, useCollectionsAdmin, useInvalidateCatalog, useNotes, useOptions, type NoteRow, type OptionRow } from '../../catalog/api';
+import { paths } from '../../../app/paths';
 
 const TIERS: { tier: NoteLink['tier']; label: string }[] = [
   { tier: 'top', label: 'Top notes' },
@@ -479,7 +480,7 @@ export default function ProductEditorPage() {
     <div className="pb-24">
       <PageHeader
         title={isNew ? 'New product' : form.name || 'Product'}
-        description={isNew ? 'Category, name, sizes and stock, photos: that is all a product needs. Scent and notes help customers find it; the rest is optional.' : `/product/${form.slug}`}
+        description={isNew ? 'Category, name, sizes and stock, photos: that is all a product needs. Scent and notes help customers find it; the rest is optional.' : paths.product(form.slug)}
         actions={
           <>
             <Button
@@ -492,7 +493,7 @@ export default function ProductEditorPage() {
               <Copy size={13} /> Copy details from another product
             </Button>
             {!isNew && (
-              <a href={`/product/${form.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#C4C1B9] text-[13px] hover:border-tk-ink">
+              <a href={paths.product(form.slug)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#C4C1B9] text-[13px] hover:border-tk-ink">
                 <ExternalLink size={13} /> View on site
               </a>
             )}
@@ -583,7 +584,7 @@ export default function ProductEditorPage() {
                   }}
                 />
               </FieldShell>
-              <FieldShell label="Link (slug)" htmlFor="p-slug" error={err('slug')} help="The address: /product/your-slug. Changing it breaks old links.">
+              <FieldShell label="Link (slug)" htmlFor="p-slug" error={err('slug')} help="The address: /product/your-slug/. Changing it breaks old links.">
                 <TextInput id="p-slug" value={form.slug} invalid={!!err('slug')} onChange={(e) => { setSlugTouched(true); set('slug', e.target.value.toLowerCase()); }} />
               </FieldShell>
               <FieldShell label="Badge" htmlFor="p-badge" help="Small label on cards, e.g. NEW DROP. Optional.">
@@ -985,7 +986,7 @@ export default function ProductEditorPage() {
           <Part id="google">
           <Panel title="How it shows on Google">
             <SearchListing
-              path={`/product/${form.slug || 'new-product'}`}
+              path={paths.product(form.slug || 'new-product')}
               value={{ title: form.seo_title, description: form.seo_description }}
               onChange={(v) => {
                 set('seo_title', v.title);

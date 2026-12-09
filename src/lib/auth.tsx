@@ -3,6 +3,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import type { Database } from './database.types';
+import { paths } from '../app/paths';
 
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 
@@ -90,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/account` },
+          options: { emailRedirectTo: `${window.location.origin}${paths.account}` },
         });
         if (error) throw error;
         // Supabase answers an already-registered email with an empty identities list instead of an error.
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       sendReset: async (email) => {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: `${window.location.origin}${paths.resetPassword}`,
         });
         if (error) throw error;
       },

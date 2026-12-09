@@ -26,6 +26,7 @@ const LISTING_PAGE_DEFAULT = [
 const LISTING_REQUIRED = ['listing_header', 'listing_grid'];
 import ListingHeader from '../storefront/ListingHeader.jsx';
 import NotFoundPage from '../storefront/NotFoundPage';
+import { paths } from '../app/paths';
 
 
 /**
@@ -122,7 +123,7 @@ export default function BluorngCollectionPage({
     if (onNavigateCollection) onNavigateCollection(slug);
   };
 
-  const browseAll = () => (onNavigateCollection ? onNavigateCollection('all') : navigate('/shop'));
+  const browseAll = () => (onNavigateCollection ? onNavigateCollection('all') : navigate(paths.shop));
 
   const missing =
     (isCollection && !isAll && collectionQuery.isSuccess && !collection) ||

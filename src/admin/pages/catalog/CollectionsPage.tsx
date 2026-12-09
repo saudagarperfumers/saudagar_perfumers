@@ -19,6 +19,7 @@ import { MediaField } from '../../ui/MediaField';
 import { SortableList } from '../../ui/SortableList';
 import { slugify } from '../../catalog/productForm';
 import { rpc, throwIf, useAdminProducts, useCollectionsAdmin, useInvalidateCatalog, type CollectionRow } from '../../catalog/api';
+import { paths } from '../../../app/paths';
 
 const TEXT_KEYS = [
   'name', 'slug', 'short_name', 'headline', 'tagline', 'descriptor', 'notes_subtitle', 'image_url', 'hero_video_url', 'hero_poster_url',
@@ -200,7 +201,7 @@ export default function CollectionsPage() {
             </div>
             <span className="sm:w-[80px]"><ShownPill on={c.is_active} /></span>
             <span className="sm:w-[210px] flex justify-end">
-              <a href={`/collections/${c.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 px-2 py-1.5 text-[12.5px] text-[#3F3F3F] border border-transparent hover:border-[#C4C1B9] hover:text-tk-ink">
+              <a href={paths.collection(c.slug)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 px-2 py-1.5 text-[12.5px] text-[#3F3F3F] border border-transparent hover:border-[#C4C1B9] hover:text-tk-ink">
                 <ExternalLink size={13} aria-hidden /> View
               </a>
               <RowAction icon={Pencil} label={`Edit ${c.name}`} onClick={() => { setError(''); setDraft(toDraft(c)); }}>Edit</RowAction>
@@ -270,7 +271,7 @@ export default function CollectionsPage() {
               <div className="pt-2 border-t border-[#E9E5DC]">
                 <p className="text-[14px] font-semibold text-tk-ink mb-2">How it shows on Google</p>
                 <SearchListing
-                  path={`/collections/${draft.slug || 'new'}`}
+                  path={paths.collection(draft.slug || 'new')}
                   value={{ title: String(draft.seo_title ?? ''), description: String(draft.seo_description ?? '') }}
                   onChange={(v) => setDraft({ ...draft, seo_title: v.title, seo_description: v.description })}
                   suggestion={suggestListing({ kind: 'collection', name: String(draft.name || 'New collection'), summary: String(draft.tagline ?? ''), body: String(draft.descriptor ?? ''), siteName: brandName })}

@@ -6,6 +6,7 @@ import { useFaqs } from '../../cms/useContent';
 import { useCatalogFilters } from '../catalog/hooks';
 import { sanitizeHtml, hasText } from '../../lib/richText';
 import { supabase } from '../../lib/supabase';
+import { paths } from '../../app/paths';
 
 // Additional CMS section types, built in the site's existing visual language.
 
@@ -88,13 +89,13 @@ export function ShopByNote({ config = {} }) {
             {config.eyebrow && <span className="sf-eyebrow">{config.eyebrow}</span>}
             {config.heading && <h2 className="sf-title">{config.heading}</h2>}
           </div>
-          <Link to="/notes" className="text-[12px] uppercase tracking-[0.12em] text-[#666666] hover:text-tk-ink dark:hover:text-white">
+          <Link to={paths.notes} className="text-[12px] uppercase tracking-[0.12em] text-[#666666] hover:text-tk-ink dark:hover:text-white">
             {config.all_label || 'All notes'} →
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
           {notes.map((n) => (
-            <Link key={n.slug} to={`/notes/${n.slug}`} className="group flex flex-col items-center text-center gap-2">
+            <Link key={n.slug} to={paths.note(n.slug)} className="group flex flex-col items-center text-center gap-2">
               <div className="w-full aspect-square rounded-full overflow-hidden bg-[#F4F3EE] dark:bg-white/5 flex items-center justify-center">
                 {n.image ? (
                   <img src={n.image} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />

@@ -9,13 +9,16 @@ import OffersList from '../storefront/account/OffersList';
 import { formatIndianPhone } from '../lib/phone';
 import { toFriendlyError } from '../lib/errors';
 import { useAuth } from '../lib/auth';
+import { paths } from '../app/paths';
 
 const inputClass =
   'w-full px-3 py-2 border border-tk-gold-line/60 dark:border-tk-gold/90 rounded-[2px] bg-transparent outline-none focus:border-tk-accent dark:focus:border-white';
 const labelClass = 'block text-[12px] uppercase tracking-wider text-[#5F5F5F] mb-1';
 const errorClass = 'text-[12px] text-rose-600 dark:text-rose-400 mt-1';
 
-const TABS = ['orders', 'offers', 'addresses', 'details'];
+// Each tab's address under /my-account/, named as on the old site where it had one.
+const TAB_PATH = { orders: '', offers: 'offers', addresses: 'edit-address', details: 'edit-account' };
+const TAB_FROM_PATH = { orders: 'orders', offers: 'offers', 'edit-address': 'addresses', 'edit-account': 'details', addresses: 'addresses', details: 'details' };
 
 function formatBirthday(iso) {
   if (!iso) return '';
@@ -28,9 +31,8 @@ export default function BluorngAccountPage({ onNavigateHome }) {
   const { user, profile, addresses, saveProfile, saveAddress, deleteAddress, setDefault } = useAccount();
   const location = useLocation();
   const navigate = useNavigate();
-  const tabFromPath = location.pathname.split('/')[2];
-  const activeTab = TABS.includes(tabFromPath) ? tabFromPath : 'orders';
-  const setActiveTab = (tab) => navigate(tab === 'orders' ? '/account' : `/account/${tab}`, { replace: true });
+  const activeTab = TAB_FROM_PATH[location.pathname.split('/')[2]] ?? 'orders';
+  const setActiveTab = (tab) => navigate(paths.accountTab(TAB_PATH[tab] ?? ''), { replace: true });
 
   const [toastMessage, setToastMessage] = useState('');
   const showToast = (msg) => {

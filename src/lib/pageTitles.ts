@@ -14,10 +14,12 @@ const TITLES: Record<string, string> = {
   'reset-password': 'Reset password',
   notfound: 'Page not found',
   giftpack: 'Gift pack',
+  cart: 'Shopping bag',
+  recent: 'Recently viewed',
 };
 
 /** Pages that are personal or empty, kept out of search results. */
-export const PRIVATE_VIEWS = new Set(['account', 'checkout', 'order', 'login', 'register', 'forgot-password', 'reset-password', 'wishlist', 'notfound']);
+export const PRIVATE_VIEWS = new Set(['account', 'checkout', 'order', 'login', 'register', 'forgot-password', 'reset-password', 'wishlist', 'notfound', 'cart', 'recent']);
 
 export function pageTitle(view: string, siteName: string | null | undefined): string | null {
   const label = TITLES[view];

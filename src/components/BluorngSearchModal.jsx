@@ -5,6 +5,7 @@ import { formatINR as formatPrice } from '../lib/money';
 import { useBlock } from '../cms/useSite';
 import { useLegacyProducts, useSearchSuggest } from '../storefront/catalog/hooks';
 import { PLACEHOLDER_IMAGE } from '../storefront/catalog/adapter';
+import { paths } from '../app/paths';
 
 export default function BluorngSearchModal({
   isOpen,
@@ -247,7 +248,7 @@ export default function BluorngSearchModal({
                         <button
                           key={n.slug}
                           type="button"
-                          onClick={() => goTo(`/notes/${n.slug}`)}
+                          onClick={() => goTo(paths.note(n.slug))}
                           className="px-3 py-1 rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/50 hover:border-tk-accent dark:hover:border-tk-accent-night text-[#444444] dark:text-[#CCCCCC]"
                         >
                           Note: {n.name}
@@ -255,7 +256,7 @@ export default function BluorngSearchModal({
                       ))}
                       <button
                         type="button"
-                        onClick={() => goTo(`/search?q=${encodeURIComponent(term)}`)}
+                        onClick={() => goTo(paths.search(term))}
                         className="ml-auto text-tk-accent-ink dark:text-tk-accent-night hover:underline"
                       >
                         See all results →

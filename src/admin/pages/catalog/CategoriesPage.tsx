@@ -19,6 +19,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { MediaField } from '../../ui/MediaField';
 import { slugify } from '../../catalog/productForm';
 import { rpc, throwIf, useCategories, useInvalidateCatalog, type CategoryRow } from '../../catalog/api';
+import { paths } from '../../../app/paths';
 
 type Draft = {
   id?: string; name: string; slug: string; parent_id: string; description: string; image_url: string; video_url: string; mobile: Record<string, string>;
@@ -126,7 +127,7 @@ export default function CategoriesPage() {
     <div>
       <PageHeader
         title="Categories"
-        description="The category tree. Products have one main category and can be in others too. Each category has a page at /categories/slug."
+        description="The category tree. Products have one main category and can be in others too. Each category has a page at /product-category/slug/."
         actions={
           <Button onClick={() => { setError(''); setDraft({ ...empty }); }}>
             <Plus size={14} /> Add category
@@ -146,7 +147,7 @@ export default function CategoriesPage() {
           <div key={row.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 hover:bg-[#FAF8F4]" style={{ paddingLeft: 12 + depth * 22 }}>
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-tk-ink">{depth > 0 && <span className="text-[#8A8A8A] mr-1">↳</span>}{row.name}</p>
-              <p className="text-[12px] text-[#4F4F4F]">/categories/{row.slug}</p>
+              <p className="text-[12px] text-[#4F4F4F]">{paths.category(row.slug)}</p>
             </div>
             <span className="sm:w-[80px]"><ShownPill on={row.is_active} /></span>
             <span className="sm:w-[76px] flex">
@@ -208,7 +209,7 @@ export default function CategoriesPage() {
             <div className="pt-2 border-t border-[#E9E5DC]">
               <p className="text-[14px] font-semibold text-tk-ink mb-2">How it shows on Google</p>
               <SearchListing
-                path={`/categories/${draft.slug || 'new'}`}
+                path={paths.category(draft.slug || 'new')}
                 value={{ title: draft.seo_title, description: draft.seo_description }}
                 onChange={(v) => setDraft({ ...draft, seo_title: v.title, seo_description: v.description })}
                 suggestion={suggestListing({ kind: 'category', name: draft.name || 'New category', body: draft.description, siteName: brandName })}

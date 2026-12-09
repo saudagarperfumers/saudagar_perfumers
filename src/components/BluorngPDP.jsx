@@ -22,6 +22,7 @@ import { track } from '../lib/analytics';
 import { useBlock } from '../cms/useSite';
 import { CmsSections } from '../cms/SectionRenderer';
 import { SectionContext } from '../cms/SectionContext';
+import { paths } from '../app/paths';
 
 // Shown until the product page layout loads (and if it can't): the same sections it starts with.
 const PRODUCT_PAGE_DEFAULT = [
@@ -55,7 +56,7 @@ export default function BluorngPDP(props) {
           title: detail.seo_title || listing.title,
           description: detail.seo_description || listing.description,
           image: product.images?.[0],
-          path: `/product/${detail.slug}`,
+          path: paths.product(detail.slug),
           type: 'product',
           jsonLd: [
             productJsonLd({
@@ -69,8 +70,8 @@ export default function BluorngPDP(props) {
             }),
             breadcrumbJsonLd([
               { name: 'Home', path: '/' },
-              ...(detail.categories?.[0] ? [{ name: detail.categories[0].name, path: `/categories/${detail.categories[0].slug}` }] : []),
-              { name: product.name, path: `/product/${detail.slug}` },
+              ...(detail.categories?.[0] ? [{ name: detail.categories[0].name, path: paths.category(detail.categories[0].slug) }] : []),
+              { name: product.name, path: paths.product(detail.slug) },
             ]),
           ],
         }
@@ -112,7 +113,7 @@ function PDPView({
   const goBack = () => {
     // Back to where the visitor came from inside the shop; a direct visit goes to the product's category.
     if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
-    else navigate(primaryCategory ? `/categories/${primaryCategory.slug}` : '/shop');
+    else navigate(primaryCategory ? paths.category(primaryCategory.slug) : paths.shop);
   };
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);
@@ -553,7 +554,7 @@ function PDPView({
               <>
                 <li aria-hidden className="shrink-0 text-[#A8A29C] dark:text-white/30">/</li>
                 <li className="shrink-0">
-                  <a href={`/categories/${primaryCategory.slug}`} onClick={(e) => { e.preventDefault(); navigate(`/categories/${primaryCategory.slug}`); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">
+                  <a href={paths.category(primaryCategory.slug)} onClick={(e) => { e.preventDefault(); navigate(paths.category(primaryCategory.slug)); }} className="hover:text-tk-ink dark:hover:text-white hover:underline underline-offset-2">
                     {primaryCategory.name}
                   </a>
                 </li>

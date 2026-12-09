@@ -1,248 +1,63 @@
 {
-  "trailingSlash": false,
+  "trailingSlash": true,
   "redirects": [
     {
-      "source": "/product/saudagar-premium-perfume-gift-set-5-x-20-ml-100-ml",
-      "destination": "/product/saudagar-premium-perfume-gift-set",
-      "permanent": true
-    },
-    {
-      "source": "/product/rebel",
-      "destination": "/product/9pm-rebel",
-      "permanent": true
-    },
-    {
-      "source": "/product/oud",
-      "destination": "/product/oud-al-wahid",
-      "permanent": true
-    },
-    {
-      "source": "/product/khamra",
-      "destination": "/product/khamarah",
-      "permanent": true
-    },
-    {
-      "source": "/product/imagination",
-      "destination": "/product/imagination-wow",
-      "permanent": true
-    },
-    {
-      "source": "/product/fabhir",
-      "destination": "/product/fakhir",
-      "permanent": true
-    },
-    {
-      "source": "/product/erba-pura-2",
-      "destination": "/product/erba-pura",
-      "permanent": true
-    },
-    {
-      "source": "/product/havana-ice",
-      "destination": "/product/hawas-ice",
+      "source": "/product/srk",
+      "destination": "/product/ssrk/",
       "permanent": true
     },
     {
       "source": "/product/guidance-2",
-      "destination": "/product/guidance",
-      "permanent": true
-    },
-    {
-      "source": "/product/alluri",
-      "destination": "/product/allure",
-      "permanent": true
-    },
-    {
-      "source": "/product/srk",
-      "destination": "/product/ssrk",
-      "permanent": true
-    },
-    {
-      "source": "/product/a-blue",
-      "destination": "/product/ajmal-blue",
-      "permanent": true
-    },
-    {
-      "source": "/product/bomb-shell",
-      "destination": "/product/bombshell",
-      "permanent": true
-    },
-    {
-      "source": "/product/ameer-al-oud-al-oud",
-      "destination": "/product/ameer-al-oud",
-      "permanent": true
-    },
-    {
-      "source": "/product/aventus",
-      "destination": "/product/creed-aventus",
-      "permanent": true
-    },
-    {
-      "source": "/product/intrude-men",
-      "destination": "/product/interludee-men",
-      "permanent": true
-    },
-    {
-      "source": "/product/arabian-toka",
-      "destination": "/product/arabian-tonka",
+      "destination": "/product/guidance/",
       "permanent": true
     },
     {
       "source": "/product/hudson-valley-copy",
-      "destination": "/product/hudson-valley",
+      "destination": "/product/hudson-valley/",
       "permanent": true
     },
     {
-      "source": "/product/burmi-oud-2",
-      "destination": "/product/burmi-oud",
+      "source": "/product/aventus",
+      "destination": "/product/creed-aventus/",
       "permanent": true
     },
     {
-      "source": "/product/saudagar-20ml-x-4-piece-perfume-collection",
-      "destination": "/product/saudagar-4-piece-perfume-collection",
+      "source": "/product/khamra",
+      "destination": "/product/khamarah/",
       "permanent": true
     },
     {
-      "source": "/product/black-code-perfume",
-      "destination": "/product/black-code",
-      "permanent": true
-    },
-    {
-      "source": "/product/ocean-blue-perfume",
-      "destination": "/product/ocean-blue",
-      "permanent": true
-    },
-    {
-      "source": "/product/white-code-perfume",
-      "destination": "/product/white-code",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/mens",
-      "destination": "/categories/men",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/womens",
-      "destination": "/categories/women",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/unisex",
-      "destination": "/categories/unisex",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/inspired-perfumes",
-      "destination": "/categories/inspired-perfumes",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/floral-perfumes",
-      "destination": "/categories/floral-perfumes",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/new-perfumes",
-      "destination": "/categories/new-perfumes",
-      "permanent": true
-    },
-    {
-      "source": "/product-category/uncategorized",
-      "destination": "/shop",
-      "permanent": true
-    },
-    {
-      "source": "/shipping-policy",
-      "destination": "/pages/shipping-policy",
-      "permanent": true
-    },
-    {
-      "source": "/refund_returns",
-      "destination": "/pages/returns-policy",
-      "permanent": true
-    },
-    {
-      "source": "/privacy-policy-2",
-      "destination": "/pages/privacy-policy",
+      "source": "/checkout",
+      "destination": "/checkouts/",
       "permanent": true
     },
     {
       "source": "/privacy-policy",
-      "destination": "/pages/privacy-policy",
-      "permanent": true
-    },
-    {
-      "source": "/terms-of-use",
-      "destination": "/pages/terms",
-      "permanent": true
-    },
-    {
-      "source": "/contact-us",
-      "destination": "/pages/contact",
-      "permanent": true
-    },
-    {
-      "source": "/my-account",
-      "destination": "/account",
-      "permanent": true
-    },
-    {
-      "source": "/my-account/:path*",
-      "destination": "/account",
-      "permanent": true
-    },
-    {
-      "source": "/track-order",
-      "destination": "/account",
-      "permanent": true
-    },
-    {
-      "source": "/shopping-cart",
-      "destination": "/shop",
-      "permanent": true
-    },
-    {
-      "source": "/cart",
-      "destination": "/shop",
-      "permanent": true
-    },
-    {
-      "source": "/checkouts",
-      "destination": "/checkout",
+      "destination": "/privacy-policy-2/",
       "permanent": true
     },
     {
       "source": "/wishlist-2",
-      "destination": "/wishlist",
+      "destination": "/wishlist/",
       "permanent": true
     },
     {
-      "source": "/categories",
-      "destination": "/shop",
+      "source": "/product-category/uncategorized",
+      "destination": "/shop/",
       "permanent": true
     },
     {
       "source": "/special-offers",
-      "destination": "/shop",
-      "permanent": true
-    },
-    {
-      "source": "/recently-view-products",
-      "destination": "/shop",
+      "destination": "/shop/",
       "permanent": true
     },
     {
       "source": "/compare-2",
-      "destination": "/shop",
+      "destination": "/shop/",
       "permanent": true
     },
     {
-      "source": "/about-us",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/faq",
+      "source": "/coming-soon",
       "destination": "/",
       "permanent": true
     },
@@ -257,7 +72,17 @@
       "permanent": true
     },
     {
-      "source": "/coming-soon",
+      "source": "/category/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tag/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/:path*",
       "destination": "/",
       "permanent": true
     },
@@ -319,6 +144,161 @@
     {
       "source": "/unique-autumn-fashion-ideas",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/product/saudagar-premium-perfume-gift-set",
+      "destination": "/product/saudagar-premium-perfume-gift-set-5-x-20-ml-100-ml/",
+      "permanent": true
+    },
+    {
+      "source": "/product/9pm-rebel",
+      "destination": "/product/rebel/",
+      "permanent": true
+    },
+    {
+      "source": "/product/oud-al-wahid",
+      "destination": "/product/oud/",
+      "permanent": true
+    },
+    {
+      "source": "/product/imagination-wow",
+      "destination": "/product/imagination/",
+      "permanent": true
+    },
+    {
+      "source": "/product/fakhir",
+      "destination": "/product/fabhir/",
+      "permanent": true
+    },
+    {
+      "source": "/product/erba-pura",
+      "destination": "/product/erba-pura-2/",
+      "permanent": true
+    },
+    {
+      "source": "/product/hawas-ice",
+      "destination": "/product/havana-ice/",
+      "permanent": true
+    },
+    {
+      "source": "/product/allure",
+      "destination": "/product/alluri/",
+      "permanent": true
+    },
+    {
+      "source": "/product/ajmal-blue",
+      "destination": "/product/a-blue/",
+      "permanent": true
+    },
+    {
+      "source": "/product/bombshell",
+      "destination": "/product/bomb-shell/",
+      "permanent": true
+    },
+    {
+      "source": "/product/ameer-al-oud",
+      "destination": "/product/ameer-al-oud-al-oud/",
+      "permanent": true
+    },
+    {
+      "source": "/product/interludee-men",
+      "destination": "/product/intrude-men/",
+      "permanent": true
+    },
+    {
+      "source": "/product/arabian-tonka",
+      "destination": "/product/arabian-toka/",
+      "permanent": true
+    },
+    {
+      "source": "/product/burmi-oud",
+      "destination": "/product/burmi-oud-2/",
+      "permanent": true
+    },
+    {
+      "source": "/product/saudagar-4-piece-perfume-collection",
+      "destination": "/product/saudagar-20ml-x-4-piece-perfume-collection/",
+      "permanent": true
+    },
+    {
+      "source": "/product/black-code",
+      "destination": "/product/black-code-perfume/",
+      "permanent": true
+    },
+    {
+      "source": "/product/ocean-blue",
+      "destination": "/product/ocean-blue-perfume/",
+      "permanent": true
+    },
+    {
+      "source": "/product/white-code",
+      "destination": "/product/white-code-perfume/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/men",
+      "destination": "/product-category/mens/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/women",
+      "destination": "/product-category/womens/",
+      "permanent": true
+    },
+    {
+      "source": "/categories/:slug",
+      "destination": "/product-category/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/pages/contact",
+      "destination": "/contact-us/",
+      "permanent": true
+    },
+    {
+      "source": "/pages/returns-policy",
+      "destination": "/refund_returns/",
+      "permanent": true
+    },
+    {
+      "source": "/pages/privacy-policy",
+      "destination": "/privacy-policy-2/",
+      "permanent": true
+    },
+    {
+      "source": "/pages/terms",
+      "destination": "/terms-of-use/",
+      "permanent": true
+    },
+    {
+      "source": "/pages/:slug",
+      "destination": "/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/account",
+      "destination": "/my-account/",
+      "permanent": true
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/my-account/",
+      "permanent": true
+    },
+    {
+      "source": "/orders/:id/invoice",
+      "destination": "/my-account/view-order/:id/invoice/",
+      "permanent": true
+    },
+    {
+      "source": "/orders/:id",
+      "destination": "/my-account/view-order/:id/",
+      "permanent": true
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/my-account/lost-password/",
       "permanent": true
     }
   ],

@@ -14,6 +14,7 @@ import { parseSettingInput, toInputValue, type SettingField } from '../../settin
 import { GIFT_PACK_RULES, GIFT_PACK_WORDS, GIFT_PACK_WORD_DEFAULTS, previewPack } from '../../giftpack/giftPackAdmin';
 import type { GiftPackOptions } from '../../../storefront/bag/useQuote';
 import { packFacts } from '../../../storefront/giftpack/packMath';
+import { paths } from '../../../app/paths';
 
 type Values = Record<string, unknown>;
 
@@ -117,7 +118,7 @@ export default function GiftPackPage() {
         description="The Premium Gift Pack: customers choose their own perfumes, each poured in a small size, in one box. Set the rules, the words and the picture here."
         actions={
           <div className="flex gap-2">
-            <a href="/gift-pack" target="_blank" rel="noreferrer" className="px-3.5 py-2 text-[13.5px] border border-[#C4C1B9] hover:border-tk-ink bg-white">
+            <a href={paths.giftPack} target="_blank" rel="noreferrer" className="px-3.5 py-2 text-[13.5px] border border-[#C4C1B9] hover:border-tk-ink bg-white">
               Open the pack page
             </a>
             <Button onClick={save} busy={busy} disabled={!dirty}>

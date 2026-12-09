@@ -10,7 +10,7 @@ test('a customer buys with cash on delivery, the admin packs and ships it, the c
   await registerCustomer(page);
 
   // Product page → bag
-  await page.goto(`/product/${product.slug}`);
+  await page.goto(`/product/${product.slug}/`);
   await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(product.name.toUpperCase());
   await page.getByRole('button', { name: 'Add to bag' }).first().click();
   const bag = page.getByRole('button', { name: /Proceed to Checkout/ });
@@ -19,7 +19,7 @@ test('a customer buys with cash on delivery, the admin packs and ships it, the c
   await bag.click();
 
   // Checkout: add an address, cash on delivery, review, place
-  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page).toHaveURL(/\/checkouts\/$/);
   await page.getByRole('button', { name: '+ Add a new address' }).click();
   await page.getByLabel('Recipient Name').fill('Ravi Kumar');
   await page.getByLabel('Mobile').fill('9876543210');
@@ -36,7 +36,7 @@ test('a customer buys with cash on delivery, the admin packs and ships it, the c
   await page.getByRole('button', { name: /^Place order · / }).click();
 
   // Confirmation
-  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}\?placed=1$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/my-account\/view-order\/[0-9a-f-]{36}\/\?placed=1$/, { timeout: 20_000 });
   await expect(page.getByText('Order placed')).toBeVisible();
   const orderNumber = (await page.locator('.font-mono').first().innerText()).trim();
   expect(orderNumber).toMatch(/^[A-Z]+-?\d+$/);
@@ -61,7 +61,7 @@ test('a customer buys with cash on delivery, the admin packs and ships it, the c
   await expect(page.getByText(`E2E${stamp}`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
 
-  await page.goto('/account');
+  await page.goto('/my-account/');
   await expect(page.getByText(orderNumber)).toBeVisible();
 });
 
@@ -72,7 +72,7 @@ test('a customer cancels a new order and the stock comes back', async ({ page })
   const product = await createTestProduct(stamp, 3);
   await registerCustomer(page);
 
-  await page.goto(`/product/${product.slug}`);
+  await page.goto(`/product/${product.slug}/`);
   await expect(page.getByText('Only 3 left').first()).toBeVisible();
   await page.getByRole('button', { name: 'Add to bag' }).first().click();
   await page.getByRole('button', { name: /Proceed to Checkout/ }).click({ timeout: 15_000 });
@@ -87,9 +87,9 @@ test('a customer cancels a new order and the stock comes back', async ({ page })
   await page.getByRole('button', { name: 'Continue to payment →' }).click();
   await page.getByRole('button', { name: 'Review order →' }).click();
   await page.getByRole('button', { name: /^Place order · / }).click();
-  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}\?placed=1$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/my-account\/view-order\/[0-9a-f-]{36}\/\?placed=1$/, { timeout: 20_000 });
 
-  await page.goto(`/product/${product.slug}`);
+  await page.goto(`/product/${product.slug}/`);
   await expect(page.getByText('Only 2 left').first()).toBeVisible();
 
   await page.goBack();
@@ -97,6 +97,6 @@ test('a customer cancels a new order and the stock comes back', async ({ page })
   await page.getByRole('button', { name: 'Yes, cancel it' }).click();
   await expect(page.getByText(/This order was cancelled/)).toBeVisible();
 
-  await page.goto(`/product/${product.slug}`);
+  await page.goto(`/product/${product.slug}/`);
   await expect(page.getByText('Only 3 left').first()).toBeVisible();
 });

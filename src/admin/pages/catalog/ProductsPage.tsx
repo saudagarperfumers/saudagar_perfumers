@@ -16,6 +16,7 @@ import { Modal } from '../../ui/Modal';
 import { BulkBar, BulkButton, RowCheck } from '../../ui/BulkBar';
 import { SearchSelect, categoryOptions } from '../../ui/SearchSelect';
 import { rpc, useAdminProducts, useCategories, useCollectionsAdmin, useInvalidateCatalog, type ProductListRow } from '../../catalog/api';
+import { paths } from '../../../app/paths';
 
 type Status = 'all' | 'active' | 'draft' | 'archived';
 const statusOf = (p: ProductListRow): Exclude<Status, 'all'> => (p.archived_at ? 'archived' : p.is_active ? 'active' : 'draft');
@@ -187,7 +188,7 @@ export default function ProductsPage() {
                 <Link to={`/admin/products/${p.id}`} className={ACTION}>
                   <Pencil size={13} aria-hidden /> Edit
                 </Link>
-                <a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" className={ACTION}>
+                <a href={paths.product(p.slug)} target="_blank" rel="noreferrer" className={ACTION}>
                   <ExternalLink size={13} aria-hidden /> View
                 </a>
                 <button

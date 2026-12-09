@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router';
 import ScrollReveal from './motion/ScrollReveal.jsx';
 import { sanitizeHtml, hasText } from '../lib/richText';
+import { paths } from '../app/paths';
 
 /** Section "seo_accordion": brand story text (with read-more) and popular-search tabs, all edited in the CMS. */
 export default function BluorngFooterAccordions({ config = {} }) {
@@ -13,7 +14,7 @@ export default function BluorngFooterAccordions({ config = {} }) {
   const current = tabs[Math.min(activeTab, Math.max(0, tabs.length - 1))];
   const search = (query) => {
     if (!query) return;
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    navigate(paths.search(query));
     window.scrollTo(0, 0);
   };
 

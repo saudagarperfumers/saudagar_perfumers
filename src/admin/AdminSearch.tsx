@@ -7,6 +7,7 @@ import { Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { formatRupees as formatINR } from '../lib/money';
 import { ADMIN_NAV } from './nav';
+import { paths } from '../app/paths';
 
 interface Hit {
   group: string;
@@ -56,7 +57,7 @@ async function searchAll(q: string): Promise<Hit[]> {
   const seenProducts = new Set<string>();
   for (const p of products.data ?? []) {
     seenProducts.add(p.id);
-    hits.push({ group: 'Products', label: p.name, hint: p.archived_at ? 'archived' : `/product/${p.slug}`, to: `/admin/products/${p.id}` });
+    hits.push({ group: 'Products', label: p.name, hint: p.archived_at ? 'archived' : paths.product(p.slug), to: `/admin/products/${p.id}` });
   }
   for (const v of (skus.data ?? []) as unknown as { product_id: string; sku: string; label: string; products: { name: string } | null }[]) {
     if (seenProducts.has(v.product_id)) continue;

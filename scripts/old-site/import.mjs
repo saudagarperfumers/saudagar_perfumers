@@ -1,5 +1,7 @@
 // Moves the old WooCommerce shop's content (scripts/old-site/snapshot.json + the curated catalog/*.json) onto our store.
 // Products go through save_product, the same path as the product editor and the spreadsheet import.
+// Done once (phase 28). Since phase 35 (migration 0045) pages, categories and 18 products use the old site's links
+// (contact-us, mens, fabhir…) while this script still writes the phase 28 ones: don't re-run it as it is.
 //
 //   node --env-file=.env.local scripts/old-site/import.mjs --drive <folder with the owner's Drive photos> --dry
 //   node --env-file=.env.local scripts/old-site/import.mjs --drive <folder>            (writes to the live database)

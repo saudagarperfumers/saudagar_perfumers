@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { paths } from '../../app/paths';
 
 /** Reached from the reset email: Supabase signs the visitor in from the link, then they choose a new password. */
 export default function ResetPasswordPage() {
@@ -22,7 +23,7 @@ export default function ResetPasswordPage() {
     setBusy(true);
     try {
       await updatePassword(password);
-      navigate('/account', { replace: true });
+      navigate(paths.account, { replace: true });
     } catch (err) {
       setError(toFriendlyError(err));
     } finally {
@@ -35,7 +36,7 @@ export default function ResetPasswordPage() {
       {!loading && !user ? (
         <FormMessage kind="error">
           This reset link has expired or was already used.{' '}
-          <Link to="/forgot-password" className="underline underline-offset-4">
+          <Link to={paths.forgotPassword} className="underline underline-offset-4">
             Request a new one
           </Link>
           .

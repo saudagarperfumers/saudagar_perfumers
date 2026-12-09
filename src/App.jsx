@@ -42,7 +42,11 @@ import {
   getStoredCoupon,
   setStoredCoupon
 } from './lib/localStore';
+import { readRecent } from './storefront/catalog/recentlyViewed';
 import { resolveStorefrontView, AUTH_VIEWS } from './app/routes';
+import { paths } from './app/paths';
+import TrackOrderPage from './storefront/orders/TrackOrderPage.jsx';
+import CategoriesPage from './storefront/CategoriesPage.jsx';
 import { useAuth } from './lib/auth';
 import { useBlock } from './cms/useSite';
 import { resolveLink } from './cms/links';
@@ -246,35 +250,35 @@ export default function App() {
 
   // Navigation Handlers
   const navigateToProduct = (id) => {
-    routerNavigate(`/product/${id}`);
+    routerNavigate(paths.product(id));
     resetScrollToTop();
   };
 
   const navigateToHome = () => {
-    routerNavigate('/');
+    routerNavigate(paths.home);
     resetScrollToTop();
   };
 
   const navigateToWishlist = () => {
-    routerNavigate('/wishlist');
+    routerNavigate(paths.wishlist);
     resetScrollToTop();
   };
 
   const navigateToAccount = () => {
     playSound('nav');
-    routerNavigate('/account');
+    routerNavigate(paths.account);
     resetScrollToTop();
   };
 
   const navigateToStory = () => {
     playSound('nav');
-    routerNavigate('/story');
+    routerNavigate(paths.story);
     resetScrollToTop();
   };
 
   const navigateToCheckout = () => {
     setIsCartOpen(false);
-    routerNavigate('/checkout');
+    routerNavigate(paths.checkout);
     resetScrollToTop();
   };
 
@@ -287,13 +291,13 @@ export default function App() {
       // Admin → Site content → Brand → "Shop all" buttons go to (defaults to every product).
       const shopLink = resolveLink(brandBlock?.shop_link);
       if (shopLink?.external) window.open(shopLink.href, '_blank', 'noopener,noreferrer');
-      else routerNavigate(shopLink?.href || '/shop');
+      else routerNavigate(shopLink?.href || paths.shop);
       resetScrollToTop();
       return;
     }
     const target = categorySlug;
     const wasInCollection = view === 'collection';
-    routerNavigate(`/collections/${target}`);
+    routerNavigate(paths.collection(target));
     if (!wasInCollection) {
       resetScrollToTop();
     }
@@ -303,7 +307,7 @@ export default function App() {
   // the concierge message from the Brand block is shown instead.
   const scrollToStores = () => {
     if (brandBlock?.show_boutiques) {
-      routerNavigate('/pages/boutiques');
+      routerNavigate(paths.page('boutiques'));
       resetScrollToTop();
     } else if (brandBlock?.boutiques_message) {
       triggerToast(brandBlock.boutiques_message);
@@ -384,7 +388,7 @@ export default function App() {
     setSamples([]);
     setBagNote('');
     setCouponCode('');
-    routerNavigate(`/orders/${order.id}?${query}`, { replace: true });
+    routerNavigate(`${paths.order(order.id)}?${query}`, { replace: true });
     resetScrollToTop();
   };
 
@@ -405,7 +409,7 @@ export default function App() {
     return <Navigate to={resolved.redirectTo} replace />;
   }
   if (needsSignIn && !authLoading && !user) {
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+    return <Navigate to={paths.login(location.pathname + location.search)} replace />;
   }
   if (needsSignIn && authLoading) {
     return <div className="min-h-screen bg-white dark:bg-tk-night" aria-busy="true" />;
@@ -440,7 +444,7 @@ export default function App() {
           wishlistCount={wishlist.length}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onOpenCart={() => setIsCartOpen(true)}
+          onOpenCart={() => view !== 'cart' && setIsCartOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
           onOpenStory={navigateToStory}
           onNavigateHome={navigateToHome}
@@ -482,14 +486,36 @@ export default function App() {
               onNavigateCollection={navigateToCollection}
               onSelectProduct={navigateToProduct}
             />
-          ) : view === 'wishlist' ? (
+          ) : view === 'wishlist' || view === 'recent' ? (
             <BluorngWishlistPage
+              key={view}
               wishlist={wishlist}
+              recent={view === 'recent' ? readRecent() : null}
               onToggleWishlist={handleToggleWishlist}
               onSelectProduct={navigateToProduct}
               onQuickBuy={(prod) => setQuickBuyProduct(prod)}
               onNavigateCollection={navigateToCollection}
             />
+          ) : view === 'cart' ? (
+            <BluorngCartDrawer
+              asPage
+              isOpen
+              onClose={() => navigateToCollection('all')}
+              cart={cart}
+              onUpdateQuantity={handleUpdateQuantity}
+              onRemoveItem={handleRemoveItem}
+              samples={samples}
+              onSamplesChange={setSamples}
+              note={bagNote}
+              onNoteChange={setBagNote}
+              couponCode={couponCode}
+              onCouponChange={setCouponCode}
+              onProceedToCheckout={navigateToCheckout}
+            />
+          ) : view === 'track' ? (
+            <TrackOrderPage />
+          ) : view === 'categories' ? (
+            <CategoriesPage />
           ) : view === 'product' ? (
             <BluorngPDP
               productId={selectedProductId}

@@ -70,11 +70,11 @@ test('only admins get the Admin panel button and the admin pages', async ({ page
   await page.getByRole('button', { name: 'Sign out' }).click();
 
   // The admin: the button is there and opens the dashboard.
-  await page.goto('/login?next=/account');
+  await page.goto('/login/?next=/my-account/');
   await page.getByLabel('Email').fill('test@gmail.com');
   await page.getByLabel('Password').fill('test1234');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/my-account\/$/);
   await page.getByRole('button', { name: 'Admin panel' }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 });
