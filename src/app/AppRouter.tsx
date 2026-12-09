@@ -21,14 +21,17 @@ export default function AppRouter() {
             </Suspense>
           }
         />
-        <Route
-          path="/orders/:id/invoice"
-          element={
-            <Suspense fallback={<div className="min-h-screen bg-white" aria-busy="true" />}>
-              <CustomerInvoice />
-            </Suspense>
-          }
-        />
+        {['/my-account/view-order/:id/invoice', '/orders/:id/invoice'].map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-white" aria-busy="true" />}>
+                <CustomerInvoice />
+              </Suspense>
+            }
+          />
+        ))}
         <Route path="*" element={<App />} />
       </Routes>
     </ErrorBoundary>

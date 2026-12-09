@@ -5,13 +5,13 @@ import { emptyValueFor, getAtPath, setAtPath, visibleFields, type FieldDef } fro
 
 describe('resolveLink', () => {
   it('maps internal link types to paths', () => {
-    expect(resolveLink({ type: 'collection', value: 'royal' })).toEqual({ href: '/collections/royal', external: false });
-    expect(resolveLink({ type: 'category', value: 'royal-attars' })).toEqual({ href: '/categories/royal-attars', external: false });
-    expect(resolveLink({ type: 'note', value: 'oud' })).toEqual({ href: '/notes/oud', external: false });
-    expect(resolveLink({ type: 'product', value: 'deep-canopy' })).toEqual({ href: '/product/deep-canopy', external: false });
-    expect(resolveLink({ type: 'page', value: 'about' })).toEqual({ href: '/pages/about', external: false });
+    expect(resolveLink({ type: 'collection', value: 'royal' })).toEqual({ href: '/collections/royal/', external: false });
+    expect(resolveLink({ type: 'category', value: 'royal-attars' })).toEqual({ href: '/product-category/royal-attars/', external: false });
+    expect(resolveLink({ type: 'note', value: 'oud' })).toEqual({ href: '/notes/oud/', external: false });
+    expect(resolveLink({ type: 'product', value: 'deep-canopy' })).toEqual({ href: '/product/deep-canopy/', external: false });
+    expect(resolveLink({ type: 'page', value: 'refund_returns' })).toEqual({ href: '/refund_returns/', external: false });
     expect(resolveLink({ type: 'page', value: 'home' })).toEqual({ href: '/', external: false });
-    expect(resolveLink({ type: 'page', value: 'story' })).toEqual({ href: '/story', external: false });
+    expect(resolveLink({ type: 'page', value: 'story' })).toEqual({ href: '/story/', external: false });
     expect(resolveLink({ type: 'path', value: '/shop?occasion=evening' })).toEqual({ href: '/shop?occasion=evening', external: false });
   });
   it('treats web, mail, phone and WhatsApp links as external', () => {

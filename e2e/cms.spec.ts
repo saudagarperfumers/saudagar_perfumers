@@ -22,7 +22,7 @@ test('admin creates and publishes a text page, and it shows on the site', async 
   await page.getByRole('button', { name: 'Save page' }).click();
   await expect(page.getByText('Page saved.')).toBeVisible();
 
-  await page.goto(`/pages/${slug}`);
+  await page.goto(`/${slug}/`);
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByText('Wrap it in our signature box.')).toBeVisible();
 });

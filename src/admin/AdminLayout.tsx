@@ -10,7 +10,9 @@ import { ADMIN_NAV } from './nav';
 
 /** Several menu items open the same screen with different tabs; only the one matching the address lights up. */
 function useActiveItem() {
-  const { pathname, search } = useLocation();
+  const { pathname: raw, search } = useLocation();
+  // The site adds a final slash to every address on reload (vercel.json trailingSlash).
+  const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
   const params = new URLSearchParams(search);
   const all = ADMIN_NAV.flatMap((g) => g.items);
   const matches = (to: string, end?: boolean) => {

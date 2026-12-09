@@ -12,10 +12,11 @@ import { payOrder } from '../../lib/razorpay';
 import ReturnSection from './ReturnSection';
 import ReviewPrompt from './ReviewPrompt';
 import { useQueryClient } from '@tanstack/react-query';
+import { paths } from '../../app/paths';
 
 const STEP_TIME = { PENDING: 'created_at', PACKED: 'packed_at', SHIPPED: 'shipped_at', OUT_FOR_DELIVERY: 'out_for_delivery_at', DELIVERED: 'delivered_at' };
 
-/** /orders/:id — confirmation after checkout and the customer's order details. */
+/** /my-account/view-order/:id/ — confirmation after checkout and the customer's order details. */
 export default function OrderPage({ orderId }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -44,7 +45,7 @@ export default function OrderPage({ orderId }) {
   const [reason, setReason] = useState('');
   const [cancelError, setCancelError] = useState('');
 
-  const back = () => navigate('/account');
+  const back = () => navigate(paths.account);
 
   let body;
   if (isLoading) body = <p className="py-24 text-center text-[13px] text-[#666666]">Loading your order…</p>;
@@ -81,7 +82,7 @@ export default function OrderPage({ orderId }) {
           <div className="flex flex-wrap items-center gap-4 self-start sm:self-auto">
             {order.status !== 'CANCELLED' && (order.payment_method === 'COD' || order.payment_status !== 'PENDING') && order.payment_status !== 'FAILED' && (
               <a
-                href={`/orders/${order.id}/invoice`}
+                href={paths.invoice(order.id)}
                 target="_blank"
                 rel="noreferrer"
                 className="text-[12px] uppercase tracking-[0.16em] underline underline-offset-4 hover:text-tk-accent dark:hover:text-tk-accent-night"

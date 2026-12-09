@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
+import { paths } from '../../app/paths';
 import { useBlock } from '../../cms/useSite';
 import { useGiftPackOptions } from './useQuote';
 import { hasPack } from './bagLines';
@@ -18,7 +19,7 @@ export default function GiftPackCard({ cart, onNavigate }) {
   const button = fillPackText(block?.bag_button || 'Build your pack', opts);
   const go = () => {
     onNavigate?.();
-    navigate('/gift-pack');
+    navigate(paths.giftPack);
   };
   return (
     <div className="rounded-[3px] border border-tk-gold-line dark:border-tk-gold/70 bg-[#FBF7EE] dark:bg-[#141210] overflow-hidden">

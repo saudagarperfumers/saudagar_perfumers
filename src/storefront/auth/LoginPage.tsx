@@ -4,12 +4,13 @@ import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
 import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { paths } from '../../app/paths';
 
 export default function LoginPage({ admin = false }: { admin?: boolean }) {
   const { signIn, user, loading } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const next = safeNext(params.get('next'), admin ? '/admin' : '/account');
+  const next = safeNext(params.get('next'), admin ? '/admin' : paths.account);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -45,7 +46,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
         admin ? null : (
           <>
             New to Saudagar?{' '}
-            <Link to={`/register${nextQuery}`} className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent">
+            <Link to={`${paths.register}${nextQuery}`} className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent">
               Create an account
             </Link>
           </>
@@ -64,7 +65,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
           onChange={(e) => setPassword(e.target.value)}
         />
         <div className="flex justify-end -mt-2 mb-6">
-          <Link to="/forgot-password" className="text-[12px] text-[#5F5F5F] dark:text-white/60 hover:text-tk-accent underline-offset-4 hover:underline">
+          <Link to={paths.forgotPassword} className="text-[12px] text-[#5F5F5F] dark:text-white/60 hover:text-tk-accent underline-offset-4 hover:underline">
             Forgot password?
           </Link>
         </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { paths } from '../../app/paths';
 
 export default function ForgotPasswordPage() {
   const { sendReset } = useAuth();
@@ -34,7 +35,7 @@ export default function ForgotPasswordPage() {
       eyebrow="Account help"
       title="Reset your password"
       footer={
-        <Link to="/login" className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent">
+        <Link to={paths.login()} className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent">
           Back to sign in
         </Link>
       }

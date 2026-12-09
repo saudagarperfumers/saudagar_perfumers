@@ -51,7 +51,7 @@ test('admin creates a product with two sizes and a note, it goes live, archiving
   await page.getByRole('button', { name: /Sizes and prices/ }).click();
   await expect(page.getByText(/Enough for\s*10/).first()).toBeVisible();
 
-  await page.goto(`/product/${slug}`);
+  await page.goto(`/product/${slug}/`);
   await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('E2E TEST OUD');
   await expect(page.getByRole('link', { name: 'Wild Bergamot' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^100 ml/ }).first()).toBeVisible();
@@ -62,7 +62,7 @@ test('admin creates a product with two sizes and a note, it goes live, archiving
   await page.getByRole('button', { name: 'Archive', exact: true }).last().click();
   await expect(page.getByText('Product archived.')).toBeVisible();
 
-  await page.goto(`/product/${slug}`);
+  await page.goto(`/product/${slug}/`);
   await expect(page.getByRole('heading', { name: 'This page has evaporated' })).toBeVisible();
 });
 
@@ -75,5 +75,5 @@ test('admin catalog pages load', async ({ page }) => {
   await page.goto('/admin/collections');
   await expect(page.getByRole('heading', { name: 'Collections' }).first()).toBeVisible();
   await page.goto('/admin/categories');
-  await expect(page.getByText('/categories/inspired-perfumes')).toBeVisible();
+  await expect(page.getByText('/product-category/inspired-perfumes/')).toBeVisible();
 });

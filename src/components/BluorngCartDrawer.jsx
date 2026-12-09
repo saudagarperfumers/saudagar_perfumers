@@ -12,8 +12,11 @@ import GiftPackCard from '../storefront/bag/GiftPackCard';
 import { bagProductIds, looseProblems } from '../storefront/bag/bagView';
 import { CheckIcon, CloseIcon, LockIcon, NoteIcon, TruckIcon } from '../storefront/bag/BagIcons';
 import FullImage from './FullImage.jsx';
+import ListingHeader from '../storefront/ListingHeader.jsx';
 
+/** The bag: a drawer over any page, or the /shopping-cart/ page itself when `asPage` is set. */
 export default function BluorngCartDrawer({
+  asPage = false,
   isOpen,
   onClose,
   cart = [],
@@ -32,7 +35,7 @@ export default function BluorngCartDrawer({
 
   // Lock body scroll and pause Lenis smooth scroll while cart drawer is open
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || asPage) return;
 
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -55,7 +58,7 @@ export default function BluorngCartDrawer({
       }
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, asPage, onClose]);
 
   // Every price, total and sample count shown here comes from the server's quote.
   const { data: quote, isFetching, error: quoteError } = useQuote(cart, samples, couponCode, isOpen && cart.length > 0);
@@ -78,56 +81,8 @@ export default function BluorngCartDrawer({
     if (JSON.stringify(cleaned) !== JSON.stringify(samples)) onSamplesChange(cleaned);
   }, [quote, samples, onSamplesChange]);
 
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-50 overflow-hidden"
-        >
-          {/* Backdrop Dim */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-            onClick={onClose}
-          />
-
-          <div className="fixed inset-y-0 right-0 max-w-full flex sm:pl-10 pointer-events-none">
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ ease: [0.16, 1, 0.3, 1], duration: 0.35 }}
-              data-lenis-prevent="true"
-              className="pointer-events-auto w-screen max-w-md h-full max-h-screen bg-[#FFFFFF] dark:bg-[#0E0C10] text-tk-ink dark:text-white flex flex-col shadow-2xl transition-colors duration-300 overflow-hidden sm:border-l sm:border-tk-gold-line dark:sm:border-tk-gold/60"
-            >
-
-          {/* ================= HEADER ================= */}
-          <div className="shrink-0 px-4 sm:px-5 py-3.5 flex items-center justify-between border-b-2 border-tk-gold-line dark:border-tk-gold text-tk-ink dark:text-white">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-[15px] font-bold tracking-[0.06em] uppercase text-tk-ink dark:text-white">
-                {words.bag_title}
-              </h2>
-              <span className="min-w-[24px] h-6 px-1.5 flex items-center justify-center text-[12.5px] font-bold tabular-nums rounded-[2px] bg-tk-gold text-tk-night" aria-label={`${count} item${count === 1 ? '' : 's'}`}>
-                {count}
-              </span>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="w-10 h-10 flex items-center justify-center rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/50 text-tk-ink dark:text-white hover:bg-tk-gold hover:text-tk-night hover:border-tk-gold transition-colors cursor-pointer"
-              aria-label="Close cart"
-            >
-              <CloseIcon size={17} />
-            </button>
-          </div>
-
-          {/* ================= FREE DELIVERY PROGRESS ================= */}
+  const progress = (
+    <>
           {cart.length > 0 && threshold && quote && (
             <div className="shrink-0 px-4 sm:px-5 py-3 bg-[#FBF7EC] dark:bg-[#15110A] border-b border-tk-gold-line/50 dark:border-tk-gold/30">
               <div className="flex items-center gap-3">
@@ -156,10 +111,13 @@ export default function BluorngCartDrawer({
               </div>
             </div>
           )}
+    </>
+  );
 
-          {/* ================= BAG CONTENTS ================= */}
+  const contents = (
+    <>
           <div
-            data-lenis-prevent="true"
+            data-lenis-prevent={asPage ? undefined : 'true'}
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-5 touch-pan-y"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
@@ -279,7 +237,7 @@ export default function BluorngCartDrawer({
               {/* The free samples: what sets this shop apart, so they come straight after the bag */}
               {quote?.samples && <SamplePicker samples={quote.samples} picks={samples} onChange={onSamplesChange} avoid={avoidProducts} />}
 
-              <GiftPackCard cart={cart} onNavigate={onClose} />
+              <GiftPackCard cart={cart} onNavigate={asPage ? undefined : onClose} />
 
               {/* A note for the shop */}
               <div className="rounded-[2px] border border-tk-gold-line/40 dark:border-tk-gold/30">
@@ -310,8 +268,11 @@ export default function BluorngCartDrawer({
               </>
             )}
           </div>
+    </>
+  );
 
-          {/* ================= COUPON, TOTALS, CHECKOUT ================= */}
+  const summary = (
+    <>
           {cart.length > 0 && (
             <div className="shrink-0 px-4 sm:px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white dark:bg-[#0E0C10] border-t-2 border-tk-gold-line dark:border-tk-gold text-tk-ink dark:text-white space-y-3 shadow-[0_-10px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-10px_24px_rgba(0,0,0,0.35)]">
               <CouponRow quote={quote} couponCode={couponCode} cart={cart} onApply={(c) => onCouponChange && onCouponChange(c)} onRemove={() => onCouponChange && onCouponChange('')} />
@@ -350,7 +311,7 @@ export default function BluorngCartDrawer({
               {/* Checkout */}
               <button
                 onClick={() => {
-                  onClose();
+                  if (!asPage) onClose();
                   onProceedToCheckout();
                 }}
                 disabled={!quote || hasProblems}
@@ -362,6 +323,78 @@ export default function BluorngCartDrawer({
               </button>
             </div>
           )}
+    </>
+  );
+
+  if (asPage) {
+    return (
+      <div className="w-full min-h-[70vh] bg-white dark:bg-tk-night text-tk-ink dark:text-white">
+        <ListingHeader title={words.bag_title} description={count === 0 ? null : `${count} item${count === 1 ? '' : 's'} in your bag`} />
+        <div className={`max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 grid gap-10 items-start ${cart.length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : ''}`}>
+          <div className="min-w-0 border border-tk-gold-line/50 dark:border-tk-gold/40 rounded-[2px] overflow-hidden">
+            {progress}
+            {contents}
+          </div>
+          {cart.length > 0 && <div className="lg:sticky lg:top-28 border border-tk-gold-line/50 dark:border-tk-gold/40 rounded-[2px] overflow-hidden">{summary}</div>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-50 overflow-hidden"
+        >
+          {/* Backdrop Dim */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            onClick={onClose}
+          />
+
+          <div className="fixed inset-y-0 right-0 max-w-full flex sm:pl-10 pointer-events-none">
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ ease: [0.16, 1, 0.3, 1], duration: 0.35 }}
+              data-lenis-prevent="true"
+              className="pointer-events-auto w-screen max-w-md h-full max-h-screen bg-[#FFFFFF] dark:bg-[#0E0C10] text-tk-ink dark:text-white flex flex-col shadow-2xl transition-colors duration-300 overflow-hidden sm:border-l sm:border-tk-gold-line dark:sm:border-tk-gold/60"
+            >
+
+          {/* ================= HEADER ================= */}
+          <div className="shrink-0 px-4 sm:px-5 py-3.5 flex items-center justify-between border-b-2 border-tk-gold-line dark:border-tk-gold text-tk-ink dark:text-white">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-[15px] font-bold tracking-[0.06em] uppercase text-tk-ink dark:text-white">
+                {words.bag_title}
+              </h2>
+              <span className="min-w-[24px] h-6 px-1.5 flex items-center justify-center text-[12.5px] font-bold tabular-nums rounded-[2px] bg-tk-gold text-tk-night" aria-label={`${count} item${count === 1 ? '' : 's'}`}>
+                {count}
+              </span>
+            </div>
+
+            <button
+              onClick={onClose}
+              className="w-10 h-10 flex items-center justify-center rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/50 text-tk-ink dark:text-white hover:bg-tk-gold hover:text-tk-night hover:border-tk-gold transition-colors cursor-pointer"
+              aria-label="Close cart"
+            >
+              <CloseIcon size={17} />
+            </button>
+          </div>
+
+          {progress}
+
+          {contents}
+
+          {summary}
 
             </motion.div>
           </div>

@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
 import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { paths } from '../../app/paths';
 
 // Sign-up asks only for email and password. Name, phone and birthday are added in Account → Personal details.
 export const registerSchema = z.object({
@@ -22,7 +23,7 @@ export default function RegisterPage() {
   const { signUp, user, loading } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const next = safeNext(params.get('next'), '/account');
+  const next = safeNext(params.get('next'), paths.account);
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState('');
@@ -62,7 +63,7 @@ export default function RegisterPage() {
         <>
           Already have an account?{' '}
           <Link
-            to={`/login${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}
+            to={paths.login(params.get('next') ? next : undefined)}
             className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent"
           >
             Sign in

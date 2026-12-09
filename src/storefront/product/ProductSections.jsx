@@ -6,6 +6,7 @@ import { sanitizeHtml, hasText } from '../../lib/richText';
 import { formatINR as formatPrice } from '../../lib/money';
 import { useBlock } from '../../cms/useSite';
 import PincodeCheck from '../delivery/PincodeCheck';
+import { paths } from '../../app/paths';
 
 const TIERS = [
   { key: 'top', label: 'Top Notes', hint: 'The first impression' },
@@ -30,7 +31,7 @@ export function NotePyramid({ notes }) {
           <ul className="space-y-2.5">
             {notes[t.key].map((n) => (
               <li key={n.slug}>
-                <Link to={`/notes/${n.slug}`} className="group flex items-center gap-3 text-[13px] text-tk-ink dark:text-white hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors">
+                <Link to={paths.note(n.slug)} className="group flex items-center gap-3 text-[13px] text-tk-ink dark:text-white hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors">
                   {n.image ? (
                     <img src={n.image} alt="" loading="lazy" className="w-9 h-9 object-cover rounded-full bg-[#F4F3EE] dark:bg-white/5 border border-tk-gold-line/50 dark:border-tk-gold/40 shrink-0" />
                   ) : (

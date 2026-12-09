@@ -5,8 +5,9 @@ import { suggestListing } from '../lib/searchListing';
 import { SectionList } from '../cms/SectionRenderer';
 import { sanitizeHtml } from '../lib/richText';
 import NotFoundPage from './NotFoundPage';
+import ListingHeader from './ListingHeader.jsx';
 
-/** /pages/:slug — a page made in Admin → Pages: either sections or formatted text (policies, about, contact). */
+/** /:slug/ (e.g. /contact-us/, /faq/) — a page made in Admin → Pages: either sections or formatted text (policies, about, contact). */
 export default function CmsPage({ slug, onNavigateHome, onNavigateCollection }) {
   const { data: page, isLoading } = usePageContent(slug);
 
@@ -24,6 +25,7 @@ export default function CmsPage({ slug, onNavigateHome, onNavigateCollection }) 
   if (page.layout === 'sections') {
     return (
       <div className="w-full text-tk-ink dark:text-white">
+        <ListingHeader title={page.title} />
         <SectionList sections={page.sections} />
       </div>
     );

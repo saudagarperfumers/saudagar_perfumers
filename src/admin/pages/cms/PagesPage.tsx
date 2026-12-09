@@ -11,6 +11,8 @@ import { Modal } from '../../ui/Modal';
 import { FieldShell, TextInput } from '../../ui/Field';
 import { throwIf } from '../../catalog/api';
 import { slugify } from '../../catalog/productForm';
+import { isShopAddress } from '../../../app/routes';
+import { paths } from '../../../app/paths';
 
 export interface PageRow {
   id: string;
@@ -34,7 +36,7 @@ export const TEMPLATE_PAGES: Record<string, string> = {
 };
 
 export const pageHref = (slug: string) =>
-  TEMPLATE_PAGES[slug] ? '' : slug === 'home' ? '/' : slug === 'story' ? '/story' : `/pages/${slug}`;
+  TEMPLATE_PAGES[slug] ? '' : paths.page(slug);
 
 export function usePages() {
   return useQuery({
@@ -57,6 +59,7 @@ export default function PagesPage() {
     if (!title) return setError('Enter a page title.');
     if (!slug) return setError('Enter a link for the page.');
     if (pages.some((p) => p.slug === slug)) return setError('Another page already uses this link.');
+    if (isShopAddress(slug)) return setError('The shop already uses this link for one of its own pages. Pick another.');
     setBusy(true);
     try {
       const row = (await throwIf(
@@ -130,7 +133,7 @@ export default function PagesPage() {
             <FieldShell label="Title" htmlFor="pg-title">
               <TextInput id="pg-title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, slug: slugify(e.target.value) })} />
             </FieldShell>
-            <FieldShell label="Link" htmlFor="pg-slug" help={`The page will live at /pages/${draft.slug || 'link'}.`}>
+            <FieldShell label="Link" htmlFor="pg-slug" help={`The page will live at ${paths.page(draft.slug || 'link')}`}>
               <TextInput id="pg-slug" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} />
             </FieldShell>
             <fieldset className="space-y-2">

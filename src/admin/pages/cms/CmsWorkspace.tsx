@@ -17,6 +17,7 @@ import { MediaField } from '../../ui/MediaField';
 import { RichText } from '../../ui/RichText';
 import { rpc, throwIf } from '../../catalog/api';
 import { slugify } from '../../catalog/productForm';
+import { isShopAddress } from '../../../app/routes';
 import { SchemaForm } from '../../cms/SchemaForm';
 import { BLOCK_SCHEMAS } from '../../cms/blocks';
 import { CONTENT_TYPES, type ContentType } from '../../cms/contentTypes';
@@ -26,6 +27,7 @@ import { pageHref, TEMPLATE_PAGES, usePages, type PageRow } from './PagesPage';
 import { toForm, toRow, type Row } from './ContentListPage';
 import { BlockEditor } from './SiteContentPage';
 import MediaLibraryPage from '../MediaLibraryPage';
+import { paths } from '../../../app/paths';
 
 // Admin → Website: one screen for everything a visitor sees. Pick a page (or a content list, or a site setting) on
 // the left, click an item, edit it on the right. The eye shows or hides it; the arrows move it.
@@ -549,9 +551,11 @@ function PageSettings({ page, invalidate, onDeleted }: { page: PageRow; invalida
 
   const save = async () => {
     const title = form.title.trim();
-    const slug = slugify(form.slug);
+    // An unchanged link is kept exactly (old-site links such as refund_returns contain "_", which slugify drops).
+    const slug = form.slug === page.slug ? page.slug : slugify(form.slug);
     if (!title) return setError('Enter a page title.');
     if (!slug) return setError('Enter a link for the page.');
+    if (slug !== page.slug && isShopAddress(slug)) return setError('The shop already uses this link for one of its own pages. Pick another.');
     setError('');
     setBusy(true);
     try {
@@ -614,7 +618,7 @@ function PageSettings({ page, invalidate, onDeleted }: { page: PageRow; invalida
         <div className="pt-2 border-t border-[#E9E5DC]">
           <p className="text-[14px] font-semibold text-tk-ink mb-2">How it shows on Google</p>
           <SearchListing
-            path={pageHref(page.slug) || `/pages/${page.slug}`}
+            path={pageHref(page.slug) || paths.page(page.slug)}
             value={{ title: form.seo_title ?? '', description: form.seo_description ?? '' }}
             onChange={(v) => setForm({ ...form, seo_title: v.title, seo_description: v.description })}
             suggestion={suggestListing({ kind: 'page', name: form.title || 'Page', body: form.layout === 'rich_text' ? form.body : null, siteName: brandName })}
@@ -664,6 +668,7 @@ function NewPageDialog({ open, onOpenChange, pages, onCreated }: { open: boolean
     if (!title) return setError('Enter a page title.');
     if (!slug) return setError('Enter a link for the page.');
     if (pages.some((p) => p.slug === slug)) return setError('Another page already uses this link.');
+    if (isShopAddress(slug)) return setError('The shop already uses this link for one of its own pages. Pick another.');
     setBusy(true);
     try {
       await throwIf(
@@ -694,7 +699,7 @@ function NewPageDialog({ open, onOpenChange, pages, onCreated }: { open: boolean
         <FieldShell label="Title" htmlFor="pg-title">
           <TextInput id="pg-title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, slug: slugify(e.target.value) })} />
         </FieldShell>
-        <FieldShell label="Link" htmlFor="pg-slug" help={`The page will live at /pages/${draft.slug || 'link'}.`}>
+        <FieldShell label="Link" htmlFor="pg-slug" help={`The page will live at ${paths.page(draft.slug || 'link')}`}>
           <TextInput id="pg-slug" value={draft.slug} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} />
         </FieldShell>
         <fieldset className="space-y-2">

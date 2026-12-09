@@ -18,6 +18,7 @@ import {
   type LookupItem,
 } from './lookups';
 import { OPTION_KINDS } from '../catalog/api';
+import { paths } from '../../app/paths';
 
 type Obj = Record<string, unknown>;
 const selectCls = 'w-full border border-[#C4C1B9] px-2 py-2 text-[14px] bg-white';
@@ -397,13 +398,17 @@ const LINK_KINDS: { value: LinkType | ''; label: string }[] = [
 
 /** Fixed places in the shop that aren't a product, category, collection, note or page. */
 export const SHOP_PLACES: { value: string; label: string }[] = [
-  { value: '/shop', label: 'All perfumes' },
-  { value: '/gift-pack', label: 'Gift pack builder' },
-  { value: '/notes', label: 'Notes library' },
-  { value: '/story', label: 'Our story' },
-  { value: '/search', label: 'Search' },
-  { value: '/wishlist', label: 'Wishlist' },
-  { value: '/account', label: 'My account' },
+  { value: paths.shop, label: 'All perfumes' },
+  { value: paths.categories, label: 'All categories' },
+  { value: paths.giftPack, label: 'Gift pack builder' },
+  { value: paths.notes, label: 'Notes library' },
+  { value: paths.story, label: 'Our story' },
+  { value: paths.search(), label: 'Search' },
+  { value: paths.wishlist, label: 'Wishlist' },
+  { value: paths.recent, label: 'Recently viewed' },
+  { value: paths.cart, label: 'Shopping bag' },
+  { value: paths.track, label: 'Track order' },
+  { value: paths.account, label: 'My account' },
   { value: '/', label: 'Home' },
 ];
 
@@ -430,7 +435,7 @@ export function LinkInput({ label, help, value, onChange }: { label: string; hel
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => (k.value ? (on ? null : onChange({ type: k.value, value: k.value === 'path' ? '/shop' : '' })) : onChange(null))}
+              onClick={() => (k.value ? (on ? null : onChange({ type: k.value, value: k.value === 'path' ? paths.shop : '' })) : onChange(null))}
               className={`-ml-px first:ml-0 px-3 py-1.5 text-[12px] font-medium uppercase tracking-[0.08em] border ${
                 on ? 'relative z-[1] bg-tk-ink border-tk-ink text-white' : 'bg-white border-[#C4C1B9] text-[#3F3F3F] hover:text-tk-ink'
               }`}
@@ -447,7 +452,7 @@ export function LinkInput({ label, help, value, onChange }: { label: string; hel
             id={valueId}
             options={[...SHOP_PLACES, ...(custom ? [{ value: value!.value, label: `Address ${value!.value}` }] : [])]}
             value={value?.value || null}
-            onChange={(v) => set({ value: v ?? '/shop' })}
+            onChange={(v) => set({ value: v ?? paths.shop })}
             placeholder="Search shop pages"
           />
         </>

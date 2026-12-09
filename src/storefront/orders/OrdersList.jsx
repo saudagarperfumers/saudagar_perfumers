@@ -7,6 +7,7 @@ import { toFriendlyError } from '../../lib/errors';
 import { PLACEHOLDER_IMAGE } from '../catalog/adapter';
 import PageNav from '../PageNav.jsx';
 import { usePaged } from '../../lib/paging';
+import { paths } from '../../app/paths';
 
 /** Account → Orders. */
 export default function OrdersList() {
@@ -21,7 +22,7 @@ export default function OrdersList() {
         <p className="text-[15px] text-tk-ink dark:text-white">No orders yet</p>
         <p className="mt-1.5 text-[13px] text-[#5F5F5F] dark:text-[#999999]">When you place an order, you can follow it here.</p>
         <Link
-          to="/shop"
+          to={paths.shop}
           className="mt-6 inline-flex items-center justify-center h-11 px-7 bg-tk-ink hover:bg-tk-accent text-white dark:bg-tk-gold dark:text-tk-night text-[12px] font-semibold uppercase tracking-[0.16em] rounded-[2px] transition-colors"
         >
           Start shopping
@@ -36,7 +37,7 @@ export default function OrdersList() {
         const items = o.order_items.filter((i) => i.line_type === 'item');
         const count = items.reduce((n, i) => n + i.qty, 0);
         return (
-          <Link key={o.id} to={`/orders/${o.id}`} className="flex items-center gap-4 py-5 group">
+          <Link key={o.id} to={paths.order(o.id)} className="flex items-center gap-4 py-5 group">
             <div className="flex -space-x-3 shrink-0">
               {items.slice(0, 3).map((i) => (
                 <img

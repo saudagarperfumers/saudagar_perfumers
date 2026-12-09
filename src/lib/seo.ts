@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { useBlock } from '../cms/useSite';
+import { paths } from '../app/paths';
 
 export interface SeoInput {
   title?: string | null;
   description?: string | null;
   image?: string | null;
-  /** Path for the canonical link, e.g. /product/oud-roses. Defaults to the current path. */
+  /** Path for the canonical link, e.g. /product/oud-roses/. Defaults to the current path. */
   path?: string;
   type?: 'website' | 'product' | 'article';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
@@ -93,7 +94,7 @@ export function productJsonLd(p: {
   rating?: { average: number; count: number } | null;
   offers: { sku: string; price: number; inStock: boolean; label: string }[];
 }) {
-  const url = `${window.location.origin}/product/${p.slug}`;
+  const url = `${window.location.origin}${paths.product(p.slug)}`;
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',

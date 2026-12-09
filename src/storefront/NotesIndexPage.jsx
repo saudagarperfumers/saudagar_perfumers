@@ -5,6 +5,7 @@ import { useCatalogFilters } from './catalog/hooks';
 import ListingHeader from './ListingHeader.jsx';
 import PageNav from './PageNav.jsx';
 import { usePaged } from '../lib/paging';
+import { paths } from '../app/paths';
 
 /** Every note, grouped by note family; each links to the perfumes that contain it. */
 export default function NotesIndexPage() {
@@ -43,7 +44,7 @@ export default function NotesIndexPage() {
             <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-3">
               {g.notes.map((n) => (
                 <li key={n.slug}>
-                  <Link to={`/notes/${n.slug}`} className="flex items-center gap-3 text-[13px] hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors">
+                  <Link to={paths.note(n.slug)} className="flex items-center gap-3 text-[13px] hover:text-tk-accent dark:hover:text-tk-accent-night transition-colors">
                     {n.image ? (
                       <img src={n.image} alt="" className="w-8 h-8 rounded-full object-cover bg-[#F4F3EE] dark:bg-white/5" loading="lazy" />
                     ) : (

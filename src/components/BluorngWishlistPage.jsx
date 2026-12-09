@@ -5,15 +5,28 @@ import { useProductsBySlugs } from '../storefront/catalog/hooks';
 import BluorngProductCard from './BluorngProductCard.jsx';
 import ListingHeader from '../storefront/ListingHeader.jsx';
 
+/** /wishlist/ — saved fragrances. Also /recently-view-products/ when `recent` (slugs, newest first) is given. */
 export default function BluorngWishlistPage({
   wishlist = [],
+  recent = null,
   onToggleWishlist,
   onSelectProduct,
   onQuickBuy,
   onNavigateCollection
 }) {
-  const { products: savedProducts } = useProductsBySlugs(wishlist);
-  const words = useShopWords();
+  const isRecent = Array.isArray(recent);
+  const { products: savedProducts } = useProductsBySlugs(isRecent ? recent : wishlist);
+  const shopWords = useShopWords();
+  const words = isRecent
+    ? {
+        ...shopWords,
+        wishlist_eyebrow: shopWords.recent_eyebrow,
+        wishlist_title: shopWords.recent_title,
+        wishlist_empty_title: shopWords.recent_empty_title,
+        wishlist_empty_text: shopWords.recent_empty_text,
+        wishlist_empty_button: shopWords.recent_empty_button,
+      }
+    : shopWords;
 
   const count = savedProducts.length;
 
@@ -22,7 +35,7 @@ export default function BluorngWishlistPage({
       <ListingHeader
         eyebrow={words.wishlist_eyebrow}
         title={words.wishlist_title}
-        description={count === 0 ? 'Nothing saved yet' : `${count} ${count === 1 ? 'fragrance' : 'fragrances'} saved`}
+        description={count === 0 ? (isRecent ? 'Nothing viewed yet' : 'Nothing saved yet') : `${count} ${count === 1 ? 'fragrance' : 'fragrances'} ${isRecent ? 'viewed' : 'saved'}`}
       />
 
       {/* ================= CONTENT ================= */}
@@ -71,7 +84,7 @@ export default function BluorngWishlistPage({
               >
                 <BluorngProductCard
                   product={product}
-                  isWishlisted
+                  isWishlisted={!isRecent || wishlist.includes(product.id)}
                   onToggleWishlist={onToggleWishlist}
                   onSelectProduct={onSelectProduct}
                   onQuickBuy={onQuickBuy}

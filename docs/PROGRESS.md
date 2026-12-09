@@ -351,6 +351,16 @@
 - [x] Fixed: products that loaded after their row came into view (or a new page of them) stayed invisible
 - [x] Light theme: links on text pages are now readable; menu and category tiles use real photos; menu button no longer reads "Shop Shop all"
 
+## Phase 35: The old site's addresses ✅ (migration 0045 run by the owner)
+- [x] Every page lives at the old WooCommerce site's exact address, slash at the end included: /shop/, /product/…/, /product-category/mens/ (womens, unisex, inspired-perfumes, floral-perfumes, new-perfumes), /my-account/ (edit-address, edit-account, view-order, lost-password), /shopping-cart/ and /cart/, /checkouts/, /wishlist/, /contact-us/, /shipping-policy/, /refund_returns/, /privacy-policy-2/, /terms-of-use/
+- [x] 18 products use their old-site links again (fabhir, havana-ice, alluri, white-code-perfume…); names on the page stay spelled correctly. The 5 merged duplicates (srk, guidance-2, hudson-valley-copy, aventus, khamra) redirect
+- [x] Every saved menu, footer, home section and product row link was moved to the new addresses; our previous addresses (/categories/…, /pages/…, /account, /orders/…) redirect
+- [x] New pages: About Us (/about-us/) and FAQ (/faq/, 13 questions in Content → FAQs), both written from the store's own policies and settings; Track Order (/track-order/: order number + email, no sign-in, 10 tries per 10 minutes); the bag as a full page (/shopping-cart/); All categories (/categories/); Recently viewed (/recently-view-products/)
+- [x] Pages made in Admin → Pages now live at /their-link/; links the shop already uses are refused; saving a page keeps an old link like refund_returns exactly
+- [x] Delivery is free on every order, as the Shipping Policy says
+- [x] Old site leftovers redirect: blog posts, Special Offers, Compare, Coming Soon, /category/, /tag/, /author/, /?s= search
+- [x] sitemap.xml lists the new addresses (needs `npm run functions:deploy`)
+
 ## Owner to-do before going live (see docs/SETUP.md and docs/SUPABASE.md)
 - [ ] Run `npm run hook:secret` (automatic refunds); delete the unused Singapore Supabase project
 - [ ] Supabase Pro, SMTP, domain
