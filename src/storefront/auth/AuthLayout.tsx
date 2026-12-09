@@ -74,6 +74,18 @@ export function AuthButton({ children, busy, ...rest }: { children: ReactNode; b
   );
 }
 
+/** Customers moved from the old website have no password yet: point them to set one. */
+export function OldCustomerNote({ hint, link, to }: { hint: string; link: string; to: string }) {
+  return (
+    <p className="mb-5 text-[12.5px] leading-relaxed text-[#5F5F5F] dark:text-white/60">
+      {hint}{' '}
+      <Link to={to} className="text-tk-ink dark:text-white underline underline-offset-4 hover:text-tk-accent">
+        {link}
+      </Link>
+    </p>
+  );
+}
+
 export function FormMessage({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) {
   return (
     <div

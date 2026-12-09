@@ -11,7 +11,7 @@ begin
   assert jsonb_array_length(home -> 'sections') > 0, 'home has sections';
   assert home -> 'sections' -> 0 ->> 'type' = 'hero_video_carousel', 'home starts with the hero';
   assert public.page_content('boutiques') is null, 'boutiques page is hidden from visitors';
-  foreach s in array array['shipping-policy', 'returns-policy', 'privacy-policy', 'terms', 'contact'] loop
+  foreach s in array array['shipping-policy', 'refund_returns', 'privacy-policy-2', 'terms-of-use', 'contact-us'] loop
     assert public.page_content(s) ->> 'layout' = 'rich_text', format('%s page exists', s);
     assert length(coalesce(public.page_content(s) ->> 'body', '')) > 100, format('%s page has its text', s);
   end loop;

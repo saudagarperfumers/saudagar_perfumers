@@ -31,7 +31,7 @@ export default function TrackOrderPage() {
     setOrder(null);
     if (!number.trim() || !email.trim()) return setError('Enter your order number and email.');
     setBusy(true);
-    const { data, error: err } = await supabase.rpc('track_order', { p_order_number: number.trim(), p_email: email.trim() });
+    const { data, error: err } = await supabase.rpc('track_order', { p_order_number: number.trim().replace(/^#\s*/, ''), p_email: email.trim() });
     setBusy(false);
     if (err) return setError(toFriendlyError(err));
     if (!data) return setError(words.track_not_found);

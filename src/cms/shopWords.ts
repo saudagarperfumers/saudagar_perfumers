@@ -31,6 +31,8 @@ export const SHOP_WORD_FIELDS: { key: string; label: string; fallback: string }[
   { key: 'categories_eyebrow', label: 'Categories page: small heading', fallback: 'Browse' },
   { key: 'categories_title', label: 'Categories page: title', fallback: 'All Categories' },
   { key: 'categories_text', label: 'Categories page: text', fallback: 'Men, women, unisex, inspired and floral perfumes: pick where to start.' },
+  { key: 'old_customer_hint', label: 'Sign in & create account: note for old-website customers', fallback: 'Shopped on our old website? Your account and past orders are already here. Set a new password once to sign in.' },
+  { key: 'old_customer_link', label: 'Sign in & create account: link for old-website customers', fallback: 'Set my password' },
   { key: 'track_eyebrow', label: 'Track order: small heading', fallback: 'Order status' },
   { key: 'track_title', label: 'Track order: page title', fallback: 'Track Your Order' },
   { key: 'track_text', label: 'Track order: text', fallback: 'Enter your order number and the email you ordered with. You’ll find the order number on your order confirmation and in My account.' },

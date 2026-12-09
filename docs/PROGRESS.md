@@ -361,6 +361,16 @@
 - [x] Old site leftovers redirect: blog posts, Special Offers, Compare, Coming Soon, /category/, /tag/, /author/, /?s= search
 - [x] sitemap.xml lists the new addresses (needs `npm run functions:deploy`)
 
+## Phase 36: Customers and orders from the old shop ✅ (migrations 0046–0049)
+- [x] Read-only copy of the old WooCommerce shop (scripts/old-site/woo-pull.mjs → scripts/old-site/out/woo/, gitignored)
+- [x] 1,895 customer accounts moved (no password: "Forgot password" once; the sign-in and create-account pages say so; no welcome code); 1,630 saved addresses
+- [x] 1,174 paid orders moved with their old numbers (Track order takes "2140" or "#2140"): completed → Delivered, returned → Returned, processing from the last 30 days → waiting to pack (27), older processing → Delivered with a note, paid-then-cancelled → Cancelled. The 966 never-paid checkouts were left out
+- [x] Reconciled with the old shop: orders, lines, ₹12,05,779, accounts, 0 welcome codes, 0 admin alerts (`--check`)
+- [x] Safe to re-run or undo (docs/OLD_SITE_MOVE.md): id map with batches, 200-order all-or-nothing transactions, transaction-local import flag (no switched-off triggers), backup, `--rollback <batch>` (tested: exact restore, then re-moved)
+- [x] Best sellers row on the home page, from real sales (Ice Land, Ocean Blue, Blue Musk, Black Code…)
+- [x] Bug fix: a product's units sold never went up (only its sizes'), so "Best selling" never worked; now covered by the order test
+- [ ] Before the domain switch: pull + move again for the newest orders; then delete the WooCommerce key
+
 ## Owner to-do before going live (see docs/SETUP.md and docs/SUPABASE.md)
 - [ ] Run `npm run hook:secret` (automatic refunds); delete the unused Singapore Supabase project
 - [ ] Supabase Pro, SMTP, domain

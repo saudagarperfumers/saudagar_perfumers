@@ -3,11 +3,13 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
-import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { AuthButton, AuthField, AuthLayout, FormMessage, OldCustomerNote } from './AuthLayout';
 import { paths } from '../../app/paths';
+import { useShopWords } from '../../cms/shopWords';
 
 export default function LoginPage({ admin = false }: { admin?: boolean }) {
   const { signIn, user, loading } = useAuth();
+  const words = useShopWords();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const next = safeNext(params.get('next'), admin ? '/admin' : paths.account);
@@ -55,6 +57,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
     >
       <form onSubmit={onSubmit} noValidate>
         {error && <FormMessage kind="error">{error}</FormMessage>}
+        {!admin && <OldCustomerNote hint={words.old_customer_hint} link={words.old_customer_link} to={paths.forgotPassword} />}
         <AuthField label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <AuthField
           label="Password"

@@ -79,6 +79,9 @@ begin
   assert exists (select 1 from public.order_items where order_id = oid and line_type = 'sample' and variant_id = s_oud and not sample_auto), 'the customer pick is honoured';
   assert (select stock from public.product_variants where id = v50) = 9, 'bottle stock goes down at COD order';
   assert (select stock from public.product_variants where id = v100) = 4, 'bottle stock goes down at COD order';
+  assert (select units_sold from public.product_variants where id = v50) = 1, 'the size counts its bottle sold';
+  assert (select p.units_sold from public.products p join public.product_variants v on v.product_id = p.id where v.id = v50) = 2,
+    'the product counts both bottles sold (Best selling sort; was wiped before 0049)';
   assert (select stock from public.product_variants where id = s_oud) + (select stock from public.product_variants where id = s_rose) = 1, 'three vials left the shelf';
   assert (select total from public.orders where id = oid) = 5500, 'order saves the quoted total';
   assert not exists (select 1 from public.carts where user_id = auth.uid()), 'bag is emptied';

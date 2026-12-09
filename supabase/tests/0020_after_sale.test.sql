@@ -3,6 +3,8 @@
 
 update public.settings set value = 'true' where key in ('cod.enabled', 'samples.enabled', 'payments.online_enabled');
 update public.settings set value = '7' where key = 'returns.window_days';
+update public.settings set value = '5000' where key = 'shipping.free_threshold'; -- the store is free-delivery since 0045; these cases need a fee
+update public.settings set value = '250' where key = 'shipping.fee';
 update public.settings set value = '"other"' where key = 'shipping.default_courier';
 update public.settings set value = '["110099"]' where key = 'shipping.blocked_pincodes';
 update public.settings set value = '["560099"]' where key = 'shipping.cod_blocked_pincodes';

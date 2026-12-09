@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
-import { AuthButton, AuthField, AuthLayout, FormMessage } from './AuthLayout';
+import { AuthButton, AuthField, AuthLayout, FormMessage, OldCustomerNote } from './AuthLayout';
 import { paths } from '../../app/paths';
+import { useShopWords } from '../../cms/shopWords';
 
 // Sign-up asks only for email and password. Name, phone and birthday are added in Account → Personal details.
 export const registerSchema = z.object({
@@ -21,6 +22,7 @@ type Errors = Partial<Record<keyof z.infer<typeof registerSchema>, string>>;
 
 export default function RegisterPage() {
   const { signUp, user, loading } = useAuth();
+  const words = useShopWords();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const next = safeNext(params.get('next'), paths.account);
@@ -73,6 +75,7 @@ export default function RegisterPage() {
     >
       <form onSubmit={onSubmit} noValidate>
         {error && <FormMessage kind="error">{error}</FormMessage>}
+        <OldCustomerNote hint={words.old_customer_hint} link={words.old_customer_link} to={paths.forgotPassword} />
         <AuthField label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} />
         <AuthField
           label="Password"
