@@ -26,7 +26,7 @@ export default function ShippingSettingsPage() {
   const [couriers, setCouriers] = useState<Courier[]>([]);
   const [form, setForm] = useState({
     default_courier: 'other', blocked: '', cod_blocked: '', surface_days: '2', packaging_g: '150', item_g: '300',
-    box_l: '200', box_w: '150', box_h: '100', status_updates: 'webhook', dl_enabled: false, dl_mode: 'staging', dl_pickup: '',
+    box_l: '200', box_w: '150', box_h: '100', status_updates: 'webhook', dl_enabled: false, dl_mode: 'staging', dl_pickup: '', dl_pickup_time: '14:00',
   });
   const [saving, setSaving] = useState(false);
   const [testPin, setTestPin] = useState('');
@@ -50,6 +50,7 @@ export default function ShippingSettingsPage() {
       dl_enabled: data['delhivery.enabled'] === true,
       dl_mode: String(data['delhivery.mode'] ?? 'staging'),
       dl_pickup: String(data['delhivery.pickup_location'] ?? ''),
+      dl_pickup_time: String(data['delhivery.pickup_time'] ?? '14:00'),
     });
   }, [data]);
 
@@ -80,6 +81,7 @@ export default function ShippingSettingsPage() {
         ['delhivery.enabled', form.dl_enabled],
         ['delhivery.mode', form.dl_mode],
         ['delhivery.pickup_location', form.dl_pickup.trim()],
+        ['delhivery.pickup_time', form.dl_pickup_time || '14:00'],
       ];
       for (const [key, value] of updates) await throwIf(supabase.from('settings').update({ value: value as never }).eq('key', key));
       await Promise.all([qc.invalidateQueries({ queryKey: ['admin', 'shipping-settings'] }), qc.invalidateQueries({ queryKey: ['pincode'] }), qc.invalidateQueries({ queryKey: ['bootstrap'] })]);
@@ -200,6 +202,9 @@ export default function ShippingSettingsPage() {
           </FieldShell>
           <FieldShell label="Pickup location name" htmlFor="sh-pickup" help="Exactly as registered with Delhivery.">
             <TextInput id="sh-pickup" value={form.dl_pickup} onChange={(e) => setForm({ ...form, dl_pickup: e.target.value })} />
+          </FieldShell>
+          <FieldShell label="Pickup time" htmlFor="sh-pickup-time" help="When the courier collects, inside the pickup slot set at Delhivery (e.g. 14:00 for the 14:00–18:00 evening slot).">
+            <TextInput id="sh-pickup-time" type="time" value={form.dl_pickup_time} onChange={(e) => setForm({ ...form, dl_pickup_time: e.target.value })} />
           </FieldShell>
           <FieldShell label="Status updates" htmlFor="sh-updates" help="Webhook if Delhivery pushes updates to you, otherwise check every 30 minutes.">
             <select id="sh-updates" value={form.status_updates} onChange={(e) => setForm({ ...form, status_updates: e.target.value })} className="w-full border border-[#C4C1B9] px-2 py-2 text-[14px] bg-white">

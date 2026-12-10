@@ -25,6 +25,7 @@ Deno.serve(async (req) => {
     token,
     mode: s['delhivery.mode'] === 'production' ? 'production' : 'staging',
     pickupLocation: String(s['delhivery.pickup_location'] ?? ''),
+    pickupTime: String(s['delhivery.pickup_time'] ?? '14:00'),
   };
 
   if (body.action === 'serviceability') {

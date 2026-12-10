@@ -9,6 +9,7 @@ export interface DelhiveryConfig {
   token: string;
   mode: 'staging' | 'production';
   pickupLocation: string;
+  pickupTime?: string; // HH:MM, inside the location's pickup slot at Delhivery
 }
 
 async function call<T>(cfg: DelhiveryConfig, path: string, init: RequestInit = {}): Promise<T> {
@@ -93,12 +94,13 @@ export async function createShipment(cfg: DelhiveryConfig, s: ShipmentInput): Pr
 export async function schedulePickup(cfg: DelhiveryConfig, count: number): Promise<Date> {
   const when = new Date(Date.now() + 24 * 3600 * 1000);
   const date = when.toISOString().slice(0, 10);
+  const time = /^\d{2}:\d{2}$/.test(cfg.pickupTime ?? '') ? cfg.pickupTime! : '14:00';
   await call(cfg, '/fm/request/new/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pickup_time: '11:00:00', pickup_date: date, pickup_location: cfg.pickupLocation, expected_package_count: count }),
+    body: JSON.stringify({ pickup_time: `${time}:00`, pickup_date: date, pickup_location: cfg.pickupLocation, expected_package_count: count }),
   });
-  return new Date(`${date}T11:00:00+05:30`);
+  return new Date(`${date}T${time}:00+05:30`);
 }
 
 export const labelUrl = (cfg: DelhiveryConfig, awb: string) => `${BASE[cfg.mode]}/api/p/packing_slip?wbns=${encodeURIComponent(awb)}&pdf=true`;
