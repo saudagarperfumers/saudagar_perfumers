@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
-import { AuthButton, AuthField, AuthLayout, FormMessage, OldCustomerNote } from './AuthLayout';
+import { AuthButton, AuthField, AuthLayout, FormMessage, GoogleSignIn, OldCustomerNote } from './AuthLayout';
 import { paths } from '../../app/paths';
 import { useShopWords } from '../../cms/shopWords';
 
@@ -55,6 +55,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
         )
       }
     >
+      {!admin && <GoogleSignIn next={next} label={words.google_button} or={words.auth_or} onError={setError} />}
       <form onSubmit={onSubmit} noValidate>
         {error && <FormMessage kind="error">{error}</FormMessage>}
         {!admin && <OldCustomerNote hint={words.old_customer_hint} link={words.old_customer_link} to={paths.forgotPassword} />}

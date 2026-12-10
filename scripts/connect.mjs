@@ -3,11 +3,13 @@
 //   npm run connect -- razorpay     test the Razorpay keys, save them on the server, switch online payments on
 //   npm run connect -- delhivery    test the Delhivery token, save it, switch automatic booking on
 //   npm run connect -- analytics    save the Google Analytics / Meta Pixel IDs
+//   npm run connect -- google       check the Google sign-in client, switch "Continue with Google" on
 //
 // .env.local names:
 //   RAZORPAY_KEY_ID=rzp_test_… or rzp_live_…     RAZORPAY_KEY_SECRET=…     RAZORPAY_WEBHOOK_SECRET=… (the one typed in Razorpay → Webhooks)
 //   DELHIVERY_TOKEN=…     DELHIVERY_MODE=staging|production     DELHIVERY_PICKUP_LOCATION=… (exactly as registered with Delhivery)
 //   GA4_ID=G-…     GTM_ID=GTM-…     META_PIXEL_ID=…
+//   GOOGLE_CLIENT_ID=….apps.googleusercontent.com     GOOGLE_CLIENT_SECRET=GOCSPX-…
 // Every key is tested before it is saved. Nothing secret is ever printed.
 import { randomBytes } from 'node:crypto';
 import { env, mgmt, runSql } from './lib/mgmt.mjs';
@@ -114,6 +116,31 @@ async function analytics() {
   ok('Saved. Visits and sales are tracked from the next page load.');
 }
 
+async function google() {
+  console.log('\nGoogle sign-in');
+  const id = opt('GOOGLE_CLIENT_ID');
+  const secret = opt('GOOGLE_CLIENT_SECRET');
+  if (!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(id)) stop('GOOGLE_CLIENT_ID should end in .apps.googleusercontent.com.');
+  if (!secret) stop('Add GOOGLE_CLIENT_SECRET to .env.local.');
+  // Google sends an unknown client or an unregistered redirect address to /signin/oauth/error, with the reason
+  // base64-encoded in authError; ask it before saving.
+  const callback = `https://${ref}.supabase.co/auth/v1/callback`;
+  const res = await fetch(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({ client_id: id, redirect_uri: callback, response_type: 'code', scope: 'openid email profile' })}`, { redirect: 'manual' });
+  const to = res.headers.get('location') ?? '';
+  const reason = to.includes('/signin/oauth/error')
+    ? Buffer.from(decodeURIComponent(new URL(to).searchParams.get('authError') ?? ''), 'base64').toString('latin1')
+    : '';
+  if (/invalid_client|deleted_client/.test(reason)) stop('Google does not know this client ID. Copy it again from Google Cloud → Clients.');
+  if (/redirect_uri_mismatch/.test(reason)) stop(`Add this to the client's Authorized redirect URIs in Google Cloud:\n    ${callback}`);
+  if (reason || res.status >= 400) stop(`Google refused the sign-in setup (${reason.slice(2, 60) || res.status}).`);
+  ok('Google knows the client and its redirect address');
+  await mgmt(`/projects/${ref}/config/auth`, {
+    method: 'PATCH',
+    body: { external_google_enabled: true, external_google_client_id: id, external_google_secret: secret },
+  });
+  ok('"Continue with Google" switched on (sign-in and create-account pages)');
+}
+
 async function check() {
   const names = await serverSecrets();
   const [r] = await runSql(`select
@@ -139,9 +166,11 @@ async function check() {
   bad('India Post automatic booking: waiting for the India Post business API documents');
   (r.ga ? ok : bad)('Google Analytics ID');
   (r.pixel ? ok : bad)('Meta Pixel ID');
+  const auth = await mgmt(`/projects/${ref}/config/auth`);
+  (auth.external_google_enabled ? ok : bad)('Google sign-in');
 }
 
-const steps = { check, razorpay, delhivery, analytics };
-if (!steps[what]) stop(`Unknown step "${what}". Use: check, razorpay, delhivery or analytics.`);
+const steps = { check, razorpay, delhivery, analytics, google };
+if (!steps[what]) stop(`Unknown step "${what}". Use: check, razorpay, delhivery, analytics or google.`);
 await steps[what]();
 if (what !== 'check') await check();

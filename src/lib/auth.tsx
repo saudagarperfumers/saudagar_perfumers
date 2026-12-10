@@ -20,6 +20,8 @@ export interface AuthState {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
+  /** Leaves for Google's sign-in page; comes back signed in at `next`. */
+  signInWithGoogle: (next: string) => Promise<void>;
   signOut: () => Promise<void>;
   sendReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -98,6 +100,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (data.user && data.user.identities && data.user.identities.length === 0) {
           throw new Error('User already registered');
         }
+      },
+      signInWithGoogle: async (next) => {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: `${window.location.origin}${next}` },
+        });
+        if (error) throw error;
       },
       signOut: async () => {
         try {
