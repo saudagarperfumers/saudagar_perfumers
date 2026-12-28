@@ -1,7 +1,7 @@
 import FullImage from './FullImage.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { suggestListing } from '../lib/searchListing';
-import { useBlock } from '../cms/useSite';
+import { useBlock, usePageContent } from '../cms/useSite';
 import PageNav from '../storefront/PageNav.jsx';
 import { useSEO } from '../lib/seo';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,6 +18,7 @@ import SortMenu from '../storefront/catalog/SortMenu.jsx';
 import { CmsSections } from '../cms/SectionRenderer';
 import { SectionContext } from '../cms/SectionContext';
 import ServiceDown from './ServiceDown';
+import PageLoader from './PageLoader';
 
 const LISTING_PAGE_DEFAULT = [
   { id: 'd1', type: 'listing_header', config: {} },
@@ -43,6 +44,7 @@ export default function BluorngCollectionPage({
   onNavigateHome,
   onNavigateCollection
 }) {
+  const layout = usePageContent('listing-page');
   const navigate = useNavigate();
   const isCollection = !listing;
   const isAll = isCollection && initialCategory === 'all';
@@ -166,6 +168,10 @@ export default function BluorngCollectionPage({
   ) : (
     <ListingHeader eyebrow="The Collection" title="All Fragrances" description="Every Saudagar creation in one place." />
   );
+
+  // The page's own layout is waited for too: arriving later it would rebuild the page and close an open filter.
+  // First opening only: changing a filter or page keeps the current perfumes on screen while the next ones load.
+  if ((isLoading && products.length === 0) || layout.isPending) return <PageLoader />;
 
   return (
     <div className="w-full min-h-screen font-sans select-none pb-12 bg-[#FFFFFF] dark:bg-tk-night text-tk-ink dark:text-white transition-colors duration-300">
@@ -457,8 +463,6 @@ export default function BluorngCollectionPage({
             <AnimatePresence mode="wait">
               {listError && products.length === 0 ? (
                 <ServiceDown key="down" inline />
-              ) : isLoading && products.length === 0 ? (
-                <div key="loading" className="py-24 text-center text-[12.5px] text-[#666666]" aria-busy="true">Loading fragrances…</div>
               ) : products.length === 0 ? (
                 <motion.div
                   key="empty-state"

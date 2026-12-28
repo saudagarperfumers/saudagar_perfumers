@@ -297,7 +297,7 @@ const PAGES = {
       '<h2>Customer support</h2><p>Have a question? Please contact us using the customer support channels below.</p>',
       `<h3>Address</h3><p>${esc(SITE.address)}</p>`,
       `<h3>Email</h3><p><a href="mailto:${SITE.email}">${SITE.email}</a></p>`,
-      '<h3>Phone and WhatsApp</h3><p><a href="tel:+918448441388">+91 84484 41388</a></p>',
+      '<h3>Phone and WhatsApp</h3><p><a href="tel:+918121603164">+91 81216 03164</a></p>',
     ].join(''),
   },
 };
@@ -459,7 +459,7 @@ function siteBlocks(current, img) {
       highlight: { link: catLink('new-collections'), badge: 'NEW', label: 'New Collections' },
       collections: ['signature-fragrances', ...navCats].map((slug) => ({ link: catLink(slug), label: CATEGORIES.find((d) => d.slug === slug).name, count_label: String(count(slug)) })),
       theme_label: 'Theme',
-      footer_lines: ['Phone and WhatsApp: +91 84484 41388', SITE.email],
+      footer_lines: ['Phone and WhatsApp: +91 81216 03164', SITE.email],
       utility_links: [
         { icon: '🔖', label: 'Wishlist', action: 'wishlist' },
         { icon: '👤', label: 'Account and orders', action: 'account' },
@@ -475,8 +475,8 @@ function siteBlocks(current, img) {
         {
           heading: 'Contact',
           links: [
-            { link: { type: 'url', value: 'tel:+918448441388' }, label: '+91 84484 41388', action: 'link' },
-            { link: { type: 'url', value: 'https://wa.me/918448441388' }, label: 'WhatsApp', action: 'link' },
+            { link: { type: 'url', value: 'tel:+918121603164' }, label: '+91 81216 03164', action: 'link' },
+            { link: { type: 'url', value: 'https://wa.me/918121603164' }, label: 'WhatsApp', action: 'link' },
             { link: { type: 'url', value: `mailto:${SITE.email}` }, label: SITE.email, action: 'link' },
           ],
         },

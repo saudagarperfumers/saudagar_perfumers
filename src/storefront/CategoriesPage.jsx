@@ -1,3 +1,5 @@
+import PageLoader from '../components/PageLoader';
+import ServiceDown from '../components/ServiceDown';
 import React from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +13,7 @@ import ListingHeader from './ListingHeader.jsx';
 /** /categories/ — every top-level category (Admin → Categories), each a full photo tile. */
 export default function CategoriesPage() {
   const words = useShopWords();
-  const { data: categories = [], isLoading } = useQuery({
+  const { data: categories = [], isPending, error } = useQuery({
     queryKey: ['catalog', 'categories-index'],
     staleTime: 5 * 60_000,
     queryFn: async () => {
@@ -27,11 +29,13 @@ export default function CategoriesPage() {
   });
   useSEO({ title: words.categories_title, description: words.categories_text });
 
+  if (isPending) return <PageLoader />;
+  if (error && categories.length === 0) return <ServiceDown />;
+
   return (
     <div className="w-full min-h-[70vh] bg-white dark:bg-tk-night text-tk-ink dark:text-white">
       <ListingHeader eyebrow={words.categories_eyebrow} title={words.categories_title} description={words.categories_text} />
       <section className="px-4 sm:px-8 lg:px-12 py-10 sm:py-14 max-w-[1400px] mx-auto">
-        {isLoading && <p className="text-[12.5px] text-[#666666]">Loading categories…</p>}
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {categories.map((c) => (
             <li key={c.slug}>

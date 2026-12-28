@@ -17,9 +17,10 @@ import { useSetting } from '../lib/bootstrap';
 import { NotePyramid, AccordBars, ProductAccordions } from '../storefront/product/ProductSections.jsx';
 import NotFoundPage from '../storefront/NotFoundPage';
 import ServiceDown from './ServiceDown';
+import PageLoader from './PageLoader';
 import { useSEO, productJsonLd, breadcrumbJsonLd } from '../lib/seo';
 import { track } from '../lib/analytics';
-import { useBlock } from '../cms/useSite';
+import { useBlock, usePageContent } from '../cms/useSite';
 import { CmsSections } from '../cms/SectionRenderer';
 import { SectionContext } from '../cms/SectionContext';
 import { paths } from '../app/paths';
@@ -33,7 +34,9 @@ const PRODUCT_PAGE_DEFAULT = [
 ];
 
 export default function BluorngPDP(props) {
-  const { data: detail, isLoading, error } = useProductDetail(props.productId);
+  const { data: detail, isPending, error } = useProductDetail(props.productId);
+  // Asked for together with the perfume, so the page appears once, complete, instead of rebuilding itself.
+  const layout = usePageContent('product-page');
   const product = useMemo(() => (detail ? toLegacyProduct(detail) : null), [detail]);
 
   const brand = useBlock('brand') || {};
@@ -81,11 +84,11 @@ export default function BluorngPDP(props) {
     if (product) track('view_item', { value: Number(product.price) || 0, items: [{ item_id: product.id, item_name: product.name, price: Number(product.price) || 0 }] });
   }, [product]);
 
-  if (isLoading) {
-    return <div className="min-h-screen bg-white dark:bg-tk-night" aria-busy="true" />;
+  if (isPending || (detail && layout.isPending)) {
+    return <PageLoader />;
   }
-  if (error) {
-    return <ServiceDown inline />;
+  if (error && !detail) {
+    return <ServiceDown />;
   }
   if (!detail || !product) {
     return <NotFoundPage onNavigateHome={props.onNavigateHome} onNavigateCollection={props.onNavigateCollection} />;

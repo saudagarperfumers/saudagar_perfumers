@@ -126,6 +126,13 @@ function order(o) {
   };
 }
 const planned = paid.map(order);
+// Moved while still open there, and settled there since. "Still processing" is no news, so those stay as they are here.
+const settledThere = new Set(paid.filter((o) => o.status !== 'processing').map((o) => o.id));
+const openHere = async () => {
+  const open = new Set((await runSql(`select m.old_id from app_private.old_site_ids m join public.orders o on o.id = m.new_id
+    where m.kind = 'order' and o.status = 'PENDING'`)).map((r) => Number(r.old_id)));
+  return planned.filter((o) => open.has(o.old_id) && settledThere.has(o.old_id));
+};
 
 const json = (v) => {
   const s = JSON.stringify(v);
@@ -147,6 +154,7 @@ async function reconcile() {
        where c.kind = 'welcome')::int as welcome_codes,
     (select count(*) from public.admin_notifications n join app_private.old_site_ids m on m.kind = 'order'
        and n.link = '/admin/orders/' || m.new_id)::int as alerts`);
+  const behind = (await openHere()).length;
   const rows = [
     ['paid orders', planned.length, got.orders],
     ['order lines', planned.reduce((s, o) => s + o.items.length, 0), got.lines],
@@ -154,6 +162,7 @@ async function reconcile() {
     ['accounts (moved + already had one)', wooCustomers.length, got.accounts + got.had_account],
     ['welcome codes on moved accounts', 0, got.welcome_codes],
     ['admin alerts for moved orders', 0, got.alerts],
+    ['open here but finished on the old shop', 0, behind],
   ].map(([check, old_shop, new_store]) => ({ check, old_shop, new_store, ok: old_shop === new_store }));
   console.table(rows);
   return rows.every((r) => r.ok);
@@ -195,7 +204,10 @@ if (ROLLBACK) {
   console.log(kept[0].n ? `${kept[0].n} accounts kept: they were already used on the new site.` : `${ROLLBACK} fully undone.`);
   process.exit(0);
 }
-if (DRY) process.exit(0);
+if (DRY) {
+  console.log('Moved orders to update (finished there since):', (await openHere()).map((o) => `${o.order_number} → ${o.status}`));
+  process.exit(0);
+}
 console.log(`Batch: ${BATCH}`);
 
 // ---- 0. backup of the one thing a move changes in place (sales counts); everything else it only adds
@@ -319,7 +331,45 @@ for (let i = 0; i < rows.length; i += 200) {
   console.log(`  orders ${Math.min(i + 200, rows.length)}/${rows.length}`);
 }
 
-// ---- 3. reconcile: stop with an error unless the old shop and the new store agree
+// ---- 3. orders moved earlier while open, finished on the old shop since. Only orders still PENDING here are touched.
+// Cancelling a PAID order here refunds it through Razorpay (orders_refund_on_cancel), so the status changes while the
+// order reads unpaid and the payment is put back after; if a refund was still asked for, the whole update is undone.
+const settled = (await openHere()).map((o) => ({ ...o, items: undefined, admin_note: `Updated from the old website: now ${o.status.toLowerCase()} there. ${o.admin_note.replace(/^Moved from the old website \(order [^)]*\)\.\s*/, '')}`.trim() }));
+console.log(`Moved orders to update: ${settled.length}`);
+if (settled.length) {
+  const before = await runSql(`select to_jsonb(o) as o from public.orders o where o.order_number in (select jsonb_array_elements_text(${json(settled.map((o) => o.order_number))}))`);
+  writeFileSync(new URL(`./out/backups/${BATCH.replaceAll(':', '-')}-orders-before-update.json`, import.meta.url), JSON.stringify(before));
+  await runSql(`
+    begin;
+    set local app.importing = 'on';
+    set local app.derived_write = 'on';
+    set local app.order_write = 'on';
+    create temp table s on commit drop as
+      select o.id, w.* from jsonb_to_recordset(${json(settled)}) as w(old_id bigint, status text, payment_status text, amount_refunded numeric,
+        admin_note text, delivered_at timestamptz, rto_at timestamptz, cancelled_at timestamptz)
+      join app_private.old_site_ids m on m.kind = 'order' and m.old_id = w.old_id
+      join public.orders o on o.id = m.new_id where o.status = 'PENDING' for update of o;
+    update public.orders o set status = s.status, payment_status = 'PENDING', delivered_at = s.delivered_at, rto_at = s.rto_at,
+      cancelled_at = s.cancelled_at, cancelled_by = case when s.status = 'CANCELLED' then 'admin' end,
+      cancel_reason = case when s.status = 'CANCELLED' then 'Cancelled on the old website' end,
+      admin_note = concat_ws(' ', o.admin_note, s.admin_note)
+    from s where o.id = s.id;
+    update public.orders o set payment_status = s.payment_status, amount_refunded = s.amount_refunded from s where o.id = s.id;
+    update public.product_variants v set units_sold = greatest(v.units_sold - x.q, 0)
+    from (select i.variant_id, sum(i.qty) q from public.order_items i join s on s.id = i.order_id
+          where s.status in ('CANCELLED', 'RTO') and i.variant_id is not null group by 1) x where v.id = x.variant_id;
+    update public.products p set units_sold = greatest(p.units_sold - x.q, 0)
+    from (select i.product_id, sum(i.qty) q from public.order_items i join s on s.id = i.order_id
+          where s.status in ('CANCELLED', 'RTO') and i.product_id is not null group by 1) x where p.id = x.product_id;
+    do $$ begin
+      if exists (select 1 from public.admin_notifications n join s on n.link = '/admin/orders/' || s.id) then
+        raise exception 'A refund or alert was triggered for a moved order; nothing was changed.';
+      end if;
+    end $$;
+    commit;`);
+}
+
+// ---- 4. reconcile: stop with an error unless the old shop and the new store agree
 if (!(await reconcile())) {
   console.error(`MISMATCH. Investigate, then re-run (it continues where it stopped) or undo with --rollback ${BATCH}`);
   process.exit(1);
