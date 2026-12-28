@@ -52,7 +52,7 @@ export const BLOCK_SCHEMAS: Record<string, BlockDef> = {
       t('support_phone', 'Support phone'),
       t('support_hours', 'Support hours'),
       ta('address', 'Business address'),
-      t('whatsapp', 'WhatsApp number', 'Country code and number, digits only, e.g. 918448441388. Used by the chat button.'),
+      t('whatsapp', 'WhatsApp number', 'Country code and number, digits only, e.g. 918121603164. Used by the chat button.'),
       t('instagram', 'Instagram link'),
       t('youtube', 'YouTube link'),
       link('shop_link', '"Shop all" buttons go to', 'Explore, Continue shopping and empty-bag buttons. Leave empty to show every product.'),
