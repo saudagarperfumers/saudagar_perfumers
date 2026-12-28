@@ -1,3 +1,5 @@
+import PageLoader from '../components/PageLoader';
+import ServiceDown from '../components/ServiceDown';
 import React, { useMemo } from 'react';
 import { useShopWords } from '../cms/shopWords';
 import { Link } from 'react-router';
@@ -9,7 +11,7 @@ import { paths } from '../app/paths';
 
 /** Every note, grouped by note family; each links to the perfumes that contain it. */
 export default function NotesIndexPage() {
-  const { data, isLoading } = useCatalogFilters();
+  const { data, isPending, error } = useCatalogFilters();
   const words = useShopWords();
 
   const groups = useMemo(() => {
@@ -33,11 +35,13 @@ export default function NotesIndexPage() {
     return out;
   }, [paged.rows]);
 
+  if (isPending) return <PageLoader />;
+  if (error && !data) return <ServiceDown />;
+
   return (
     <div className="w-full min-h-screen bg-white dark:bg-tk-night text-tk-ink dark:text-white pb-12">
       <ListingHeader eyebrow={words.notes_eyebrow} title={words.notes_title} description={words.notes_text} />
       <div className="px-4 sm:px-8 lg:px-12 py-12 space-y-12">
-        {isLoading && <p className="text-[12.5px] text-[#666666]">Loading notes…</p>}
         {pageGroups.map((g) => (
           <section key={g.label}>
             <h2 className="text-[12px] uppercase tracking-[0.18em] text-tk-accent-ink dark:text-tk-accent-night mb-4">{g.label}</h2>

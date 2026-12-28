@@ -5,9 +5,9 @@ import { useQueryClient } from '@tanstack/react-query';
  * Shown when the shop's data can't be reached (an outage or a bad connection): says so plainly, keeps trying when the
  * connection comes back, and offers "Try again". Never pretends the shop is empty or a perfume is gone.
  */
-export default function ServiceDown({ inline = false }: { inline?: boolean }) {
+export default function ServiceDown({ inline = false, onRetry }: { inline?: boolean; onRetry?: () => void }) {
   const queryClient = useQueryClient();
-  const retry = () => queryClient.invalidateQueries();
+  const retry = onRetry ?? (() => queryClient.invalidateQueries());
 
   useEffect(() => {
     const again = () => queryClient.invalidateQueries();

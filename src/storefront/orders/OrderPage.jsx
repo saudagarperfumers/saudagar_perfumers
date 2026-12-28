@@ -1,3 +1,4 @@
+import PageLoader from '../../components/PageLoader';
 import { splitOrderLines, packContentsText } from '../../lib/orderLines';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -47,9 +48,10 @@ export default function OrderPage({ orderId }) {
 
   const back = () => navigate(paths.account);
 
+  if (isLoading) return <PageLoader />;
+
   let body;
-  if (isLoading) body = <p className="py-24 text-center text-[13px] text-[#666666]">Loading your order…</p>;
-  else if (error) body = <p className="py-24 text-center text-[13px] text-rose-600">{toFriendlyError(error)}</p>;
+  if (error) body = <p className="py-24 text-center text-[13px] text-rose-600">{toFriendlyError(error)}</p>;
   else if (!order) body = <p className="py-24 text-center text-[13px] text-[#666666]">We couldn't find this order.</p>;
   else {
     const { items, samples } = splitOrderLines(order.order_items);

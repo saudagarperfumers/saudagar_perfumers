@@ -18,7 +18,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background-color: var(--theme-brand-bg);
     color: var(--theme-brand-text);
     font-family: var(--font-body), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -63,6 +62,62 @@
     letter-spacing: 0.02em;
     text-transform: none;
   }
+}
+
+/* The page loading screen (components/PageLoader.tsx, and index.html before the app starts) */
+.page-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #ffffff;
+}
+.dark .page-loader {
+  background: rgb(var(--c-night));
+}
+.page-loader.page-loader-dark {
+  background: #0a0a0c;
+}
+.page-loader-logo {
+  width: min(210px, 56vw);
+  aspect-ratio: 4 / 1;
+  background: url('/images/saudagar_logo_black.png') center / contain no-repeat;
+  animation: page-loader-in 0.5s ease-out 0.15s both;
+}
+.dark .page-loader-logo,
+.page-loader-dark .page-loader-logo {
+  background-image: url('/images/saudagar_logo_gold.png');
+}
+.page-loader-line {
+  position: relative;
+  width: 120px;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(var(--c-gold) / 0.25);
+  animation: page-loader-in 0.5s ease-out 0.15s both;
+}
+.page-loader-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: rgb(var(--c-gold));
+  animation: page-loader-sweep 1.4s ease-in-out infinite;
+}
+@keyframes page-loader-in {
+  from { opacity: 0; }
+}
+@keyframes page-loader-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(270%); }
+}
+/* No footer until the page above it is ready */
+main:has([data-page-loading]) ~ footer {
+  display: none;
 }
 
 /* Custom Editorial Button Utilities Matching Product Page */

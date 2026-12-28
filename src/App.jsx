@@ -53,6 +53,7 @@ import { resolveLink } from './cms/links';
 import { initAnalytics, track, trackPageView } from './lib/analytics';
 import { useBootstrap, useSetting } from './lib/bootstrap';
 import ServiceDown from './components/ServiceDown';
+import PageLoader from './components/PageLoader';
 import LoginPage from './storefront/auth/LoginPage';
 import RegisterPage from './storefront/auth/RegisterPage';
 import ForgotPasswordPage from './storefront/auth/ForgotPasswordPage';
@@ -126,7 +127,7 @@ export default function App() {
   useEffect(() => {
     lastKey.current = location.key;
     const jump = (y) => {
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: 'instant' });
       window.__lenis?.scrollTo(y, { immediate: true, force: true });
     };
     const saved = navigationType === 'POP' ? scrollMemory.current.get(location.key) : undefined;
@@ -138,7 +139,8 @@ export default function App() {
     let tries = 0;
     const t = setInterval(() => {
       tries += 1;
-      if (document.documentElement.scrollHeight - window.innerHeight >= saved || tries > 20) {
+      const loading = document.querySelector('[data-page-loading]') && tries < 200;
+      if (!loading && (document.documentElement.scrollHeight - window.innerHeight >= saved || tries > 20)) {
         jump(saved);
         clearInterval(t);
       }
@@ -242,7 +244,7 @@ export default function App() {
 
   // Fast instant scroll reset helper
   const resetScrollToTop = () => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (window.__lenis) {
       window.__lenis.scrollTo(0, { immediate: true });
     }
@@ -412,7 +414,7 @@ export default function App() {
     return <Navigate to={paths.login(location.pathname + location.search)} replace />;
   }
   if (needsSignIn && authLoading) {
-    return <div className="min-h-screen bg-white dark:bg-tk-night" aria-busy="true" />;
+    return <PageLoader />;
   }
   if (isAuthView) {
     return (

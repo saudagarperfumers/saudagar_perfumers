@@ -36,7 +36,7 @@ export function useListing(ctx: ListingContext, extra: Record<string, unknown> =
     totalActive,
     products: result.products,
     total: result.total,
-    isLoading: result.isLoading,
+    isLoading: result.isPending,
     isFetching: result.isFetching,
     error: result.error,
     page: filters.page ?? 1,

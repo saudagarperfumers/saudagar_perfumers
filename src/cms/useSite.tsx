@@ -60,7 +60,7 @@ export function useGo() {
       if (r.external) window.open(r.href, '_blank', 'noopener,noreferrer');
       else {
         navigate(r.href);
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     },
     [navigate],

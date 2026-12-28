@@ -1,3 +1,4 @@
+import PageLoader from '../../components/PageLoader';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import ListingHeader from '../ListingHeader.jsx';
@@ -32,7 +33,7 @@ export default function GiftPackPage({ onAddToCart, onNavigateCollection }) {
   const siteName = useBlock('brand')?.name || 'Saudagar Perfumers';
   // A pack flies into the bag as the plain 100 ml bottle (Admin → Product page).
   const packFlyImage = useBlock('product_page')?.set_fly_image || null;
-  const { data: opts, isLoading, error } = useGiftPackOptions();
+  const { data: opts, isPending, error } = useGiftPackOptions();
   const [picks, setPicks] = useState([]);
   const [term, setTerm] = useState('');
 
@@ -80,12 +81,8 @@ export default function GiftPackPage({ onAddToCart, onNavigateCollection }) {
     setPicks([]);
   };
 
-  if (isLoading) {
-    return (
-      <div className="w-full min-h-screen bg-white dark:bg-tk-night text-tk-ink dark:text-white pt-32 px-4 sm:px-8 lg:px-12">
-        <p className="text-[13px] text-[#666666] dark:text-white/60">Loading the gift pack…</p>
-      </div>
-    );
+  if (isPending) {
+    return <PageLoader />;
   }
 
   if (error || !opts?.enabled) {
