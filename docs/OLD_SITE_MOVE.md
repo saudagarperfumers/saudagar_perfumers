@@ -38,6 +38,9 @@ The read-only WooCommerce key is in `.env.local` (`WOO_CONSUMER_KEY`, `WOO_CONSU
 
 - **Id map.** Every moved account and order is recorded in `app_private.old_site_ids` (old id → new id, batch, time).
   A re-run skips what is already there, so it only adds what is new. If a run stops halfway, run it again: it continues.
+- **Orders that moved on.** A re-run also updates orders that were moved while open and have since been completed or
+  cancelled on the old shop, if they are still Waiting to pack here. It never sends a refund: cancelled ones say to check
+  Razorpay. The rows are saved first in `out/backups/<batch>-orders-before-update.json`; `--rollback` does not undo this part.
 - **All-or-nothing batches.** Orders go in 200 at a time; each batch is one transaction with its lines, its id-map rows
   and its sales counts. A failure leaves no half-written order.
 - **No switched-off triggers.** The move marks its own transaction (`set local app.importing = 'on'`); the new-order
