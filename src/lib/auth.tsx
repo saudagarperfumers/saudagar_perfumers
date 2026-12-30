@@ -24,6 +24,10 @@ export interface AuthState {
   signInWithGoogle: (next: string) => Promise<void>;
   signOut: () => Promise<void>;
   sendReset: (email: string) => Promise<void>;
+  /** Signs in with the one-time code from the reset email. */
+  redeemResetCode: (code: string) => Promise<void>;
+  /** Is this the signed-in person's current password? */
+  checkPassword: (password: string) => Promise<boolean>;
   updatePassword: (password: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -126,9 +130,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         if (error) throw error;
       },
+      redeemResetCode: async (code) => {
+        const { error } = await supabase.auth.verifyOtp({ token_hash: code, type: 'recovery' });
+        if (error) throw error;
+      },
+      checkPassword: async (password) => {
+        const { error } = await supabase.auth.signInWithPassword({ email: session?.user.email ?? '', password });
+        if (error && error.code !== 'invalid_credentials') throw error;
+        return !error;
+      },
       updatePassword: async (password) => {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
+        // Whoever else was signed in with the old password is out. The change itself already worked, so never fail on it.
+        await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined);
       },
       refreshProfile: () => loadProfile(userId),
     }),

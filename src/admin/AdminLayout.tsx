@@ -79,8 +79,8 @@ export default function AdminLayout() {
 
   const brand = (
     <Link to="/admin" className="block px-5 py-5 border-b border-white/10">
-      <span className="block text-[15px] tracking-[0.32em] uppercase text-white font-medium">Saudagar</span>
-      <span className="block text-[11px] uppercase tracking-[0.2em] text-tk-accent-night mt-1">Store admin</span>
+      <img src="/images/saudagar_logo_gold.png" alt="Saudagar Perfumers" width={1200} height={296} className="block w-[150px] h-auto" />
+      <span className="block text-[13px] text-tk-accent-night mt-2">Store admin</span>
     </Link>
   );
 
@@ -121,7 +121,7 @@ export default function AdminLayout() {
         <button type="button" aria-label="Open menu" onClick={() => setDrawerOpen(true)} className="p-2 -ml-2">
           <Menu size={20} />
         </button>
-        <span className="text-[14px] tracking-[0.3em] uppercase">Saudagar</span>
+        <img src="/images/saudagar_logo_gold.png" alt="Saudagar Perfumers" width={1200} height={296} className="h-7 w-auto" />
         <div className="flex items-center">
           <span className="admin-dark-icons flex items-center">
             <SearchButton compact onClick={() => setSearchOpen(true)} />

@@ -5,17 +5,14 @@ import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
 import { safeNext } from '../../lib/nav';
 import { AuthButton, AuthField, AuthLayout, FormMessage, GoogleSignIn, OldCustomerNote } from './AuthLayout';
+import { passwordRule } from './passwordRule';
 import { paths } from '../../app/paths';
 import { useShopWords } from '../../cms/shopWords';
 
 // Sign-up asks only for email and password. Name, phone and birthday are added in Account → Personal details.
 export const registerSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
-  password: z
-    .string()
-    .min(8, 'Use at least 8 characters.')
-    .regex(/[A-Za-z]/, 'Add at least one letter.')
-    .regex(/[0-9]/, 'Add at least one number.'),
+  password: passwordRule,
 });
 
 type Errors = Partial<Record<keyof z.infer<typeof registerSchema>, string>>;
@@ -59,7 +56,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      eyebrow="Join the maison"
+      eyebrow="Follow your orders and save your favourites."
       title="Create your account"
       footer={
         <>
@@ -86,7 +83,7 @@ export default function RegisterPage() {
           value={form.password}
           onChange={set('password')}
           error={errors.password}
-          hint="At least 8 characters."
+          hint="At least 8 characters, with letters and numbers."
         />
         <AuthButton busy={busy}>Create account</AuthButton>
       </form>

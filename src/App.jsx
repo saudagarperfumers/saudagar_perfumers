@@ -46,6 +46,7 @@ import { readRecent } from './storefront/catalog/recentlyViewed';
 import { resolveStorefrontView, AUTH_VIEWS } from './app/routes';
 import { paths } from './app/paths';
 import TrackOrderPage from './storefront/orders/TrackOrderPage.jsx';
+import UnsubscribePage from './storefront/UnsubscribePage';
 import CategoriesPage from './storefront/CategoriesPage.jsx';
 import { useAuth } from './lib/auth';
 import { useBlock } from './cms/useSite';
@@ -516,6 +517,8 @@ export default function App() {
             />
           ) : view === 'track' ? (
             <TrackOrderPage />
+          ) : view === 'unsubscribe' ? (
+            <UnsubscribePage />
           ) : view === 'categories' ? (
             <CategoriesPage />
           ) : view === 'product' ? (

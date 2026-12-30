@@ -9,14 +9,15 @@ begin
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')
     and p.proname <> all (array['is_admin', 'product_is_visible', 'page_is_published', 'site_bootstrap', 'quote_order', 'sample_pool',
-      'available_coupons', 'check_pincode', 'product_reviews', 'request_back_in_stock', 'subscribe_newsletter', 'gift_pack_options', 'suggest_samples', 'track_order']);
+      'available_coupons', 'check_pincode', 'product_reviews', 'request_back_in_stock', 'subscribe_newsletter', 'gift_pack_options', 'suggest_samples', 'track_order', 'email_unsubscribe']);
   assert bad is null, 'visitors can call only the storefront functions, not: ' || coalesce(bad, '');
 
   select string_agg(p.proname, ', ') into bad
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
     and p.proname = any (array['confirm_order_payment', 'set_razorpay_order', 'mark_payment_failed', 'record_refund', 'begin_refund',
-      'finish_refund', 'update_refund_status', 'apply_shipment_status', 'save_shipment_booking', 'has_role', 'handle_new_user']);
+      'finish_refund', 'update_refund_status', 'apply_shipment_status', 'save_shipment_booking', 'has_role', 'handle_new_user',
+      'email_claim', 'email_finish', 'email_start_campaign', 'email_log_direct']);
   assert bad is null, 'signed-in users cannot call server-only functions: ' || coalesce(bad, '');
 
   select string_agg(c.relname, ', ') into bad

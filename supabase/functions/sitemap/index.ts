@@ -6,7 +6,7 @@ import { serviceClient } from '../_shared/razorpay.ts';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 Deno.serve(async () => {
-  const site = (Deno.env.get('SITE_URL') ?? 'https://saudagarperfumes.com').replace(/\/+$/, '');
+  const site = (Deno.env.get('SITE_URL') ?? 'https://saudagarperfumers.in').replace(/\/+$/, '');
   const db = serviceClient();
   const [products, collections, categories, notes, pages] = await Promise.all([
     db.from('products').select('slug, updated_at').eq('is_active', true).is('archived_at', null),
