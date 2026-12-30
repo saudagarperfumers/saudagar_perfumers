@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -227,6 +227,23 @@ export default function EmailsPage() {
   );
 }
 
+/** The email at its real width (computer or phone), shrunk to fit the column instead of squeezed. */
+function Preview({ html, width }: { html: string; width: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(width);
+  useEffect(() => {
+    const watch = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, []);
+  const scale = Math.min(1, room / width);
+  return (
+    <div ref={box} className="h-[720px] overflow-hidden">
+      <iframe title="Email preview" sandbox="" srcDoc={html} style={{ width, height: 720 / scale, transform: `scale(${scale})` }} className="block max-w-none origin-top-left bg-white border border-[#E0DBD1]" />
+    </div>
+  );
+}
+
 function Editor({ saved, brand, frame, overview, on, mailbox, refresh, onDeleted }: {
   saved: Draft;
   brand: Record<string, string>;
@@ -419,7 +436,7 @@ function Editor({ saved, brand, frame, overview, on, mailbox, refresh, onDeleted
           <Button size="sm" variant="secondary" onClick={test} busy={busy === 'test'} disabled={!mailbox}>Send me a test</Button>
           <span className="text-[13px] text-[#4F4F4F]">{mailbox ? `Goes to ${mailbox} only` : 'Available once the mailbox is connected'}</span>
         </div>
-        <iframe title="Email preview" sandbox="" srcDoc={html} className={`block w-full h-[720px] bg-white border border-[#E0DBD1] ${phone ? 'max-w-[375px]' : ''}`} />
+        <Preview html={html} width={phone ? 375 : 700} />
       </div>
 
       {dirty && (
