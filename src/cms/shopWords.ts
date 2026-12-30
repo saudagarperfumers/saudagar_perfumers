@@ -31,6 +31,8 @@ export const SHOP_WORD_FIELDS: { key: string; label: string; fallback: string }[
   { key: 'categories_eyebrow', label: 'Categories page: small heading', fallback: 'Browse' },
   { key: 'categories_title', label: 'Categories page: title', fallback: 'All Categories' },
   { key: 'categories_text', label: 'Categories page: text', fallback: 'Men, women, unisex, inspired and floral perfumes: pick where to start.' },
+  { key: 'auth_panel_title', label: 'Sign in & create account: big line on the brand side', fallback: 'A perfume house from Anakapalle' },
+  { key: 'auth_panel_list', label: 'Sign in & create account: line above the signature fragrances', fallback: 'Our signature fragrances' },
   { key: 'google_button', label: 'Sign in & create account: Google button', fallback: 'Continue with Google' },
   { key: 'auth_or', label: 'Sign in & create account: word between Google and email', fallback: 'or' },
   { key: 'old_customer_hint', label: 'Sign in & create account: note for old-website customers', fallback: 'Shopped on our old website? Your account and past orders are already here: continue with Google, or set a new password once.' },
