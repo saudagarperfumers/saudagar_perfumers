@@ -29,4 +29,5 @@ export const paths = {
   register: '/register/',
   forgotPassword: '/my-account/lost-password/',
   resetPassword: '/reset-password/',
+  unsubscribe: '/unsubscribe/',
 };

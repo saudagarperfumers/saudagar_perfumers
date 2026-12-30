@@ -57,3 +57,13 @@ export async function registerCustomer(page: Page) {
   await expect(page).toHaveURL(/\/my-account\/$/);
   return email;
 }
+
+/** The one-time code a reset email would carry, made without sending anything. */
+export async function resetCode(email: string): Promise<string> {
+  const e = env();
+  const res = await fetch(`https://api.supabase.com/v1/projects/${e.SUPABASE_PROJECT_REF}/api-keys?reveal=true`, { headers: { Authorization: `Bearer ${e.SUPABASE_ACCESS_TOKEN}` } });
+  const key = ((await res.json()) as { name: string; api_key: string }[]).find((k) => k.name === 'service_role')!.api_key;
+  const { data, error } = await createClient(e.VITE_SUPABASE_URL, key, { auth: { persistSession: false } }).auth.admin.generateLink({ type: 'recovery', email });
+  if (error) throw error;
+  return data.properties.hashed_token;
+}

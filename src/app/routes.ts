@@ -15,6 +15,7 @@ export type StorefrontView =
   | 'order'
   | 'cart'
   | 'track'
+  | 'unsubscribe'
   | 'categories'
   | 'recent'
   | 'login'
@@ -51,6 +52,7 @@ const EXACT: Record<string, StorefrontView> = {
   '/shopping-cart': 'cart',
   '/cart': 'cart',
   '/track-order': 'track',
+  '/unsubscribe': 'unsubscribe',
   '/categories': 'categories',
   '/recently-view-products': 'recent',
   '/login': 'login',

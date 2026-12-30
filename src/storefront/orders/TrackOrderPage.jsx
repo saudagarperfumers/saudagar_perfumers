@@ -19,7 +19,7 @@ const labelClass = 'block text-[12px] uppercase tracking-wider text-[#5F5F5F] da
 export default function TrackOrderPage() {
   const words = useShopWords();
   useSEO({ title: words.track_title, description: words.track_text });
-  const [number, setNumber] = useState('');
+  const [number, setNumber] = useState(() => new URLSearchParams(window.location.search).get('order') ?? ''); // order emails link here with it
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

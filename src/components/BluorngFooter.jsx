@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSmoothScroll } from './motion/SmoothScrollProvider.jsx';
 import { useBlock, useGo } from '../cms/useSite';
 import { supabase } from '../lib/supabase';
+import { toFriendlyError } from '../lib/errors';
 
 export default function BluorngFooter({
   theme = 'dark',
@@ -19,6 +20,7 @@ export default function BluorngFooter({
   const go = useGo();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [sending, setSending] = useState(false);
   const [subscribeError, setSubscribeError] = useState('');
 
   const runLink = (item) => {
@@ -39,16 +41,15 @@ export default function BluorngFooter({
       setSubscribeError('Enter a valid email address.');
       return;
     }
+    setSending(true);
     const { error } = await supabase.rpc('subscribe_newsletter', { p_email: value, p_source: 'footer' });
+    setSending(false);
     if (error) {
-      setSubscribeError('Please try again in a moment.');
+      setSubscribeError(toFriendlyError(error));
       return;
     }
+    setEmail('');
     setSubscribed(true);
-    setTimeout(() => {
-      setSubscribed(false);
-      setEmail('');
-    }, 4500);
   };
 
   return (
@@ -72,22 +73,26 @@ export default function BluorngFooter({
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={subscribed ? footer.newsletter_success || '' : footer.newsletter_placeholder}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setSubscribed(false);
+                  }}
+                  placeholder={footer.newsletter_placeholder}
                   aria-label="Email address"
-                  disabled={subscribed}
+                  autoComplete="email"
                   required
                   className="w-full h-14 bg-white border border-tk-gold-line/60 focus:border-tk-accent dark:border-tk-gold/50 dark:focus:border-tk-gold dark:bg-white/[0.07] dark:hover:bg-white/[0.10] dark:focus:bg-white/[0.12] text-tk-ink dark:text-white placeholder:text-[#888888] dark:placeholder:text-white/40 text-[13px] tracking-[0.02em] px-5 rounded-[2px] outline-none transition-all duration-300 pr-36"
                 />
                 <button
                   type="submit"
-                  disabled={subscribed}
+                  disabled={sending}
                   className="absolute right-1.5 top-1.5 bottom-1.5 px-6 bg-tk-ink hover:bg-tk-accent dark:bg-tk-gold dark:hover:bg-tk-accent-night text-white dark:text-tk-night text-[12px] font-semibold uppercase tracking-[0.18em] rounded-[2px] transition-colors duration-300 cursor-pointer shrink-0 flex items-center justify-center"
                 >
-                  {subscribed ? '✓' : footer.newsletter_button}
+                  {sending ? '…' : footer.newsletter_button}
                 </button>
               </form>
               {subscribeError && <p className="-mt-3 text-[12px] text-rose-600 dark:text-rose-400" role="alert">{subscribeError}</p>}
+              <p className={subscribed ? '-mt-3 text-[13px] text-emerald-800 dark:text-emerald-300' : 'sr-only'} role="status">{subscribed ? footer.newsletter_success || 'Thank you for subscribing' : ''}</p>
 
               {/* Atelier Theme Switcher Pills */}
               {onToggleTheme && (
@@ -178,6 +183,13 @@ export default function BluorngFooter({
           <p className="text-[12px] sm:text-[12px] uppercase tracking-[0.22em] text-[#5F5F5F] dark:text-white/60 font-normal mt-1 mb-6">
             {footer.creed}
           </p>
+          {(brand.instagram || brand.youtube) && (
+            <p className="mb-6 flex gap-6 text-[13px]">
+              {[['Instagram', brand.instagram], ['YouTube', brand.youtube]].filter(([, href]) => href).map(([label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-tk-accent dark:hover:text-tk-accent-night">{label}</a>
+              ))}
+            </p>
+          )}
 
           {/* Floating Minimal Back to Top Pill */}
           <button

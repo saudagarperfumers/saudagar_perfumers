@@ -6,6 +6,7 @@ import { fieldErrors, personalDetailsSchema } from '../storefront/account/schema
 import AddressModal from '../storefront/account/AddressModal';
 import OrdersList from '../storefront/orders/OrdersList';
 import OffersList from '../storefront/account/OffersList';
+import ChangePassword from '../storefront/account/ChangePassword';
 import { formatIndianPhone } from '../lib/phone';
 import { toFriendlyError } from '../lib/errors';
 import { useAuth } from '../lib/auth';
@@ -333,6 +334,7 @@ export default function BluorngAccountPage({ onNavigateHome }) {
                 </button>
               </div>
             </form>
+            <ChangePassword />
           </div>
         )}
       </main>

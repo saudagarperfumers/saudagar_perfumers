@@ -42,7 +42,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
 
   return (
     <AuthLayout
-      eyebrow={admin ? 'Store admin' : 'Welcome back'}
+      eyebrow={admin ? 'For the shop team only.' : 'Welcome back to Saudagar Perfumers.'}
       title={admin ? 'Sign in to the admin' : 'Sign in'}
       footer={
         admin ? null : (
@@ -69,7 +69,7 @@ export default function LoginPage({ admin = false }: { admin?: boolean }) {
           onChange={(e) => setPassword(e.target.value)}
         />
         <div className="flex justify-end -mt-2 mb-6">
-          <Link to={paths.forgotPassword} className="text-[12px] text-[#5F5F5F] dark:text-white/60 hover:text-tk-accent underline-offset-4 hover:underline">
+          <Link to={paths.forgotPassword} className="text-[13.5px] text-[#5F5F5F] dark:text-white/70 hover:text-tk-accent underline-offset-4 hover:underline">
             Forgot password?
           </Link>
         </div>

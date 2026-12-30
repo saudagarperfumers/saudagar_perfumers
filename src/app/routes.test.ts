@@ -30,6 +30,7 @@ describe('resolveStorefrontView', () => {
     expect(r('/checkouts/')).toEqual({ view: 'checkout' });
     expect(r('/wishlist/')).toEqual({ view: 'wishlist' });
     expect(r('/track-order/')).toEqual({ view: 'track' });
+    expect(r('/unsubscribe/')).toEqual({ view: 'unsubscribe' });
     expect(r('/categories/')).toEqual({ view: 'categories' });
     expect(r('/recently-view-products/')).toEqual({ view: 'recent' });
     expect(r('/my-account/lost-password/')).toEqual({ view: 'forgot-password' });
