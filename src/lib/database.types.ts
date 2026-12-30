@@ -1167,6 +1167,7 @@ export type Database = {
           payment_failure_reason: string | null
           payment_method: string
           payment_status: string
+          pickup_error: string | null
           pickup_scheduled_at: string | null
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
@@ -1223,6 +1224,7 @@ export type Database = {
           payment_failure_reason?: string | null
           payment_method: string
           payment_status?: string
+          pickup_error?: string | null
           pickup_scheduled_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -1278,6 +1280,7 @@ export type Database = {
           payment_failure_reason?: string | null
           payment_method?: string
           payment_status?: string
+          pickup_error?: string | null
           pickup_scheduled_at?: string | null
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -2890,6 +2893,10 @@ export type Database = {
         }[]
       }
       save_coupon: { Args: { payload: Json }; Returns: string }
+      save_pickup: {
+        Args: { p_error: string; p_order: string; p_pickup: string }
+        Returns: undefined
+      }
       save_product: { Args: { payload: Json }; Returns: string }
       save_shipment_booking: {
         Args: {

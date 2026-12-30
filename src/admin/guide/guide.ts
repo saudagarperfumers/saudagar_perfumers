@@ -177,6 +177,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       { text: 'Open the new order. Cash orders can be packed straight away; online orders once they show Paid.', link: { to: '/admin/orders?status=PENDING', label: 'Orders to pack' } },
       { text: 'Print the invoice and packing slip, pack the parcel, then press Mark packed.' },
+      { text: 'Delhivery orders book themselves when packed: print the label, stick it on, and keep the parcel ready for the pickup date shown on the order. If the pickup could not be arranged, press Request pickup again.' },
       { text: 'Ship: choose the courier and enter the tracking number. The customer sees tracking on their order.' },
       { text: 'When it arrives, mark it Delivered (cash orders are then marked paid). If it comes back, mark it Returned to us.' },
       { text: 'Cancelling before it ships puts the stock back automatically; paid online orders are refunded automatically.' },

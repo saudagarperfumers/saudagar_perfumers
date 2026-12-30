@@ -203,7 +203,7 @@ export default function ShippingSettingsPage() {
           <FieldShell label="Pickup location name" htmlFor="sh-pickup" help="Exactly as registered with Delhivery.">
             <TextInput id="sh-pickup" value={form.dl_pickup} onChange={(e) => setForm({ ...form, dl_pickup: e.target.value })} />
           </FieldShell>
-          <FieldShell label="Pickup time" htmlFor="sh-pickup-time" help="When the courier collects, inside the pickup slot set at Delhivery (e.g. 14:00 for the 14:00–18:00 evening slot).">
+          <FieldShell label="Pickup time" htmlFor="sh-pickup-time" help="The pickup is requested for the day after you pack (Monday if that is a Sunday), at this time. Choose a time inside the pickup slot set at Delhivery (e.g. 14:00 for the 14:00–18:00 evening slot).">
             <TextInput id="sh-pickup-time" type="time" value={form.dl_pickup_time} onChange={(e) => setForm({ ...form, dl_pickup_time: e.target.value })} />
           </FieldShell>
           <FieldShell label="Status updates" htmlFor="sh-updates" help="Webhook if Delhivery pushes updates to you, otherwise check every 30 minutes.">
