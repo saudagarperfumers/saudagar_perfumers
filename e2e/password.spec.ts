@@ -123,7 +123,7 @@ test('footer: Stay in touch says thank you; unsubscribe asks first and handles a
   const footer = page.locator('footer');
   await footer.getByLabel('Email address').fill('reader@example.com');
   await footer.getByRole('button', { name: 'Subscribe' }).click();
-  await expect(footer.getByRole('status')).toContainText('Thank you');
+  await expect(footer.getByText(/^Thank you/)).toBeVisible();
   await page.goto('/unsubscribe/');
   await expect(page.getByRole('status').first()).toContainText('not complete');
 });

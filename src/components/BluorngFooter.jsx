@@ -92,7 +92,7 @@ export default function BluorngFooter({
                 </button>
               </form>
               {subscribeError && <p className="-mt-3 text-[12px] text-rose-600 dark:text-rose-400" role="alert">{subscribeError}</p>}
-              <p className={subscribed ? '-mt-3 text-[13px] text-emerald-800 dark:text-emerald-300' : 'sr-only'} role="status">{subscribed ? footer.newsletter_success || 'Thank you for subscribing' : ''}</p>
+              <p className={subscribed ? '-mt-3 text-[13px] text-emerald-800 dark:text-emerald-300' : 'sr-only'} aria-live="polite">{subscribed ? footer.newsletter_success || 'Thank you for subscribing' : ''}</p>
 
               {/* Atelier Theme Switcher Pills */}
               {onToggleTheme && (
