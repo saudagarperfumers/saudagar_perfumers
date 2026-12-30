@@ -47,7 +47,6 @@ export const BLOCK_SCHEMAS: Record<string, BlockDef> = {
       media('logo_light_bg', 'Logo on light backgrounds', 'image'),
       media('logo_dark_bg', 'Logo on dark backgrounds', 'image'),
       media('logo_on_image', 'Logo over photos and films', 'image'),
-      media('auth_image', 'Picture beside the sign-in form', 'image', 'Shown on computers only. A mood photo works better than a product; about 1200 × 1400. Leave empty for the form alone.'),
       media('favicon', 'Browser tab icon', 'image', 'A square PNG, 64×64 or larger.'),
       t('support_email', 'Support email'),
       t('support_phone', 'Support phone'),

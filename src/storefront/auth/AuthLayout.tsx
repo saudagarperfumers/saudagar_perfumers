@@ -3,25 +3,18 @@ import { Link } from 'react-router';
 import { useBlock } from '../../cms/useSite';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
+import BrandPanel from './BrandPanel';
 
-/** Sign in, create account and the password pages: the brand picture on one side, the form on the other.
+/** Sign in, create account and the password pages: the brand panel on one side, the form on the other.
  *  Phones show the form alone. */
 export function AuthLayout({ eyebrow, title, children, footer }: { eyebrow: string; title: string; children: ReactNode; footer?: ReactNode }) {
-  const loaded = useBlock<Record<string, string>>('brand');
-  const brand = loaded || {};
-  const picture = brand.auth_image;
-  // Its place is kept while the shop's settings load, so the form doesn't jump.
-  const split = !loaded || !!picture;
+  const brand = useBlock<Record<string, string>>('brand') || {};
   return (
-    <div className={`min-h-[100svh] w-full bg-white dark:bg-tk-night text-tk-ink dark:text-white ${split ? 'lg:grid lg:grid-cols-2' : ''}`}>
-      {split && (
-        <div className="hidden lg:block h-[100svh] sticky top-0 bg-[#2B2620]">
-          {picture && <img src={picture} alt="" fetchPriority="high" className="w-full h-full object-cover object-[32%_50%]" />}
-        </div>
-      )}
+    <div className="min-h-[100svh] w-full bg-white dark:bg-tk-night text-tk-ink dark:text-white lg:grid lg:grid-cols-2">
+      <BrandPanel />
       <div className="flex flex-col lg:min-h-[100svh]">
-        <header className="px-5 sm:px-10 pt-5 lg:pt-8 flex items-center justify-between gap-4">
-          <Link to="/" aria-label={`${brand.name || 'Saudagar Perfumers'} home`}>
+        <header className="px-5 sm:px-10 pt-5 lg:pt-8 flex items-center justify-between lg:justify-end gap-4">
+          <Link to="/" aria-label={`${brand.name || 'Saudagar Perfumers'} home`} className="lg:hidden">
             <img src={brand.logo_light_bg || '/images/saudagar_logo_black.png'} alt={brand.name || ''} className="h-8 sm:h-9 w-auto object-contain dark:hidden block" />
             <img src={brand.logo_dark_bg || '/images/saudagar_logo_gold.png'} alt={brand.name || ''} className="h-8 sm:h-9 w-auto object-contain hidden dark:block" />
           </Link>
