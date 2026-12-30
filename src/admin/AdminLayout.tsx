@@ -72,6 +72,14 @@ export default function AdminLayout() {
   const location = useLocation();
   const guide = useMemo(() => ({ openHelp: () => setHelpOpen(true) }), []);
 
+  // The browser tab names the page; the longest matching address wins (/admin/orders/12 → Orders).
+  useEffect(() => {
+    const here = ADMIN_NAV.flatMap((g) => g.items)
+      .filter((n) => !n.to.includes('?') && (location.pathname === n.to || location.pathname.startsWith(`${n.to}/`)))
+      .sort((x, y) => y.to.length - x.to.length)[0];
+    document.title = `${here?.label ?? 'Admin'} | Saudagar admin`;
+  }, [location.pathname]);
+
   useEffect(() => {
     setDrawerOpen(false);
     setHelpOpen(false);
