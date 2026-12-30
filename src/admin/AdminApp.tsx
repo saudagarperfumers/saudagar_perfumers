@@ -31,6 +31,7 @@ import GuidePage from './guide/GuidePage';
 import SpreadsheetsPage from './pages/SpreadsheetsPage';
 import InvoicePage from './pages/InvoicePage';
 import ConnectionsPage from './pages/ConnectionsPage';
+import EmailsPage from './pages/EmailsPage';
 
 export default function AdminApp() {
   return (
@@ -83,6 +84,7 @@ export default function AdminApp() {
         <Route path="samples" element={<SamplesPage />} />
         <Route path="gift-pack" element={<GiftPackAdminPage />} />
         <Route path="coupons" element={<CouponsPage />} />
+        <Route path="emails" element={<EmailsPage />} />
         <Route path="shipping" element={<ShippingSettingsPage />} />
         <Route path="returns" element={<ReturnsPage />} />
         <Route path="refunds" element={<RefundsPage />} />

@@ -165,7 +165,7 @@ export function useCartSync(
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       const items = toSavedItems(cart);
-      void supabase.from('carts').upsert({ user_id: uid, items: items as unknown as Json, samples: samples as unknown as Json });
+      void supabase.from('carts').upsert({ user_id: uid, items: items as unknown as NonNullable<Json>, samples: samples as unknown as NonNullable<Json> });
     }, 600);
     return () => {
       if (timer.current) clearTimeout(timer.current);

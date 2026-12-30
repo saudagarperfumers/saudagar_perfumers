@@ -210,6 +210,21 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'emails',
+    title: 'Emails',
+    why: 'Password resets, order updates, the welcome email and campaigns, all sent from the shop’s mailbox.',
+    routes: ['/admin/emails'],
+    optional: true,
+    steps: [
+      { text: 'Pick an email on the left, change its words, and check the preview for computer and phone. Save.', link: { to: '/admin/emails', label: 'Emails' } },
+      { text: 'Press Send me a test. It goes only to the shop’s own mailbox, never to a customer.' },
+      { text: 'Switch emails on at the top when you are ready. Until then customers receive nothing.' },
+      { text: 'Campaigns: choose who gets it and how many a day, save, then Start campaign. It sends a little at a time between 10 am and 8 pm; you can pause it any time.' },
+      { text: 'During a campaign, look in the mailbox once a day. If many emails come back as not delivered, pause.' },
+    ],
+    tip: 'Campaigns stop at 400 emails in 24 hours, so password resets and order emails always have room under Gmail’s limit of 500.',
+  },
+  {
     id: 'customers',
     title: 'Reviews, back in stock and customers',
     why: 'Keep in touch with buyers and keep the product pages trustworthy.',

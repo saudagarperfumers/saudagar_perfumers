@@ -3,15 +3,18 @@
 //   npm run connect -- razorpay     test the Razorpay keys, save them on the server, switch online payments on
 //   npm run connect -- delhivery    test the Delhivery token, save it, switch automatic booking on
 //   npm run connect -- analytics    save the Google Analytics / Meta Pixel IDs
+//   npm run connect -- email        test the shop's mailbox, save it, route password resets through it (sends nothing)
 //   npm run connect -- google       check the Google sign-in client, switch "Continue with Google" on
 //
 // .env.local names:
 //   RAZORPAY_KEY_ID=rzp_test_… or rzp_live_…     RAZORPAY_KEY_SECRET=…     RAZORPAY_WEBHOOK_SECRET=… (the one typed in Razorpay → Webhooks)
 //   DELHIVERY_TOKEN=…     DELHIVERY_MODE=staging|production     DELHIVERY_PICKUP_LOCATION=… (exactly as registered with Delhivery)
 //   GA4_ID=G-…     GTM_ID=GTM-…     META_PIXEL_ID=…
+//   SMTP_USER=…@gmail.com     SMTP_PASS=… (16-letter Google app password)     SMTP_HOST, SMTP_PORT (default smtp.gmail.com, 465)
 //   GOOGLE_CLIENT_ID=….apps.googleusercontent.com     GOOGLE_CLIENT_SECRET=GOCSPX-…
 // Every key is tested before it is saved. Nothing secret is ever printed.
 import { randomBytes } from 'node:crypto';
+import tls from 'node:tls';
 import { env, mgmt, runSql } from './lib/mgmt.mjs';
 
 const ref = env('SUPABASE_PROJECT_REF');
@@ -141,6 +144,57 @@ async function google() {
   ok('"Continue with Google" switched on (sign-in and create-account pages)');
 }
 
+/** Signs in to the mailbox and leaves: null when accepted, else the server's answer. No email is sent. */
+function smtpLogin(host, port, user, pass) {
+  const say = ['EHLO saudagarperfumers.in', `AUTH PLAIN ${Buffer.from(`\0${user}\0${pass}`).toString('base64')}`, 'QUIT'];
+  return new Promise((resolve, reject) => {
+    const socket = tls.connect({ host, port, servername: host, timeout: 20_000 });
+    let text = '';
+    socket.on('timeout', () => socket.destroy(new Error('The mail server did not answer.')));
+    socket.on('error', reject);
+    socket.on('data', (d) => {
+      text += d;
+      const last = text.trimEnd().split('\r\n').pop();
+      if (!text.endsWith('\n') || !/^\d{3} /.test(last)) return; // more lines are coming
+      text = '';
+      if (Number(last[0]) >= 4) return socket.end(), resolve(last);
+      if (say.length === 1) resolve(null);
+      if (say.length) socket.write(`${say.shift()}\r\n`);
+    });
+  });
+}
+
+async function email() {
+  console.log('\nEmail');
+  // Password reset emails: Supabase Auth hands them to our email function instead of its own test mailer.
+  const names = await serverSecrets();
+  const auth = await mgmt(`/projects/${ref}/config/auth`);
+  const uri = `${await functionsUrl()}/email`;
+  if (!auth.hook_send_email_enabled || auth.hook_send_email_uri !== uri || !names.has('SEND_EMAIL_HOOK_SECRET')) {
+    const secret = `v1,whsec_${randomBytes(32).toString('base64')}`;
+    await saveSecrets({ SEND_EMAIL_HOOK_SECRET: secret });
+    await mgmt(`/projects/${ref}/config/auth`, { method: 'PATCH', body: { hook_send_email_enabled: true, hook_send_email_uri: uri, hook_send_email_secrets: secret } });
+  }
+  const allow = new Set((auth.uri_allow_list || '').split(',').filter(Boolean));
+  for (const site of ['https://saudagarperfumers.in/**', 'https://www.saudagarperfumers.in/**']) allow.add(site);
+  // Supabase's own mailer allows 2 an hour for the whole shop; ours is limited in the database (0052_emails.sql).
+  await mgmt(`/projects/${ref}/config/auth`, { method: 'PATCH', body: { uri_allow_list: [...allow].join(','), rate_limit_email_sent: 100 } });
+  ok('Password resets go through the shop mailbox and may return to saudagarperfumers.in');
+  await ensureHookSecret();
+
+  const user = opt('SMTP_USER');
+  const pass = opt('SMTP_PASS').replace(/\s/g, '');
+  const host = opt('SMTP_HOST') || 'smtp.gmail.com';
+  const port = opt('SMTP_PORT') || '465';
+  if (!user || !pass) stop('Add SMTP_USER and SMTP_PASS to .env.local.');
+  if (host === 'smtp.gmail.com' && !/^[a-z]{16}$/i.test(pass)) stop(`SMTP_PASS has ${pass.length} characters; a Google app password is exactly 16 letters. Copy it again: Google Account → Security → App passwords.`);
+  const refused = await smtpLogin(host, Number(port), user, pass);
+  if (refused) stop(`The mailbox did not accept the login: ${refused}`);
+  ok(`Signed in to ${user}`);
+  await saveSecrets({ SMTP_HOST: host, SMTP_PORT: port, SMTP_USER: user, SMTP_PASS: pass });
+  ok('Saved on the server. Customers get nothing until emails are switched on in Admin → Emails.');
+}
+
 async function check() {
   const names = await serverSecrets();
   const [r] = await runSql(`select
@@ -168,9 +222,11 @@ async function check() {
   (r.pixel ? ok : bad)('Meta Pixel ID');
   const auth = await mgmt(`/projects/${ref}/config/auth`);
   (auth.external_google_enabled ? ok : bad)('Google sign-in');
+  (names.has('SMTP_PASS') ? ok : bad)('Shop mailbox for emails');
+  (auth.hook_send_email_enabled ? ok : bad)('Password resets go through the shop mailbox');
 }
 
-const steps = { check, razorpay, delhivery, analytics, google };
-if (!steps[what]) stop(`Unknown step "${what}". Use: check, razorpay, delhivery, analytics or google.`);
+const steps = { check, razorpay, delhivery, analytics, google, email };
+if (!steps[what]) stop(`Unknown step "${what}". Use: check, razorpay, delhivery, analytics, google or email.`);
 await steps[what]();
 if (what !== 'check') await check();

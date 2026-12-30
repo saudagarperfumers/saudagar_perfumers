@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  BellRing, BookOpen, PackagePlus, PanelTop, PlugZap, FileSpreadsheet, ReceiptText, Boxes, Clapperboard, Compass, DatabaseBackup, Star, Users, Gift, IndianRupee, RotateCcw, ShoppingBag, TicketPercent, FileText, FolderTree, HelpCircle, Image, LayoutDashboard, Layers, Leaf, Megaphone, MessageSquareQuote, Package, Palette, Settings, Sparkles, Store, Truck,
+  BellRing, BookOpen, PackagePlus, PanelTop, PlugZap, FileSpreadsheet, ReceiptText, Boxes, Clapperboard, Compass, DatabaseBackup, Star, Users, Gift, IndianRupee, RotateCcw, ShoppingBag, TicketPercent, FileText, FolderTree, HelpCircle, Image, LayoutDashboard, Layers, Leaf, Mail, Megaphone, MessageSquareQuote, Package, Palette, Settings, Sparkles, Store, Truck,
 } from 'lucide-react';
 
 export interface AdminNavItem {
@@ -54,6 +54,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     heading: 'Marketing',
     items: [
       { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent, keywords: 'discount code welcome birthday offer' },
+      { to: '/admin/emails', label: 'Emails', icon: Mail, keywords: 'email mail campaign newsletter password reset order tracking subscribers send launch' },
       { to: '/admin/reviews', label: 'Reviews', icon: Star, keywords: 'ratings approve moderate' },
       { to: '/admin/back-in-stock', label: 'Back in stock', icon: BellRing, keywords: 'notify me waiting list' },
       { to: '/admin/customers', label: 'Customers', icon: Users, keywords: 'people accounts birthday' },
