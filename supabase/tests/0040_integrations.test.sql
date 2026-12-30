@@ -77,3 +77,16 @@ begin
   assert (select courier from public.orders where id = oid) = 'india_post', 'booking keeps India Post';
   assert (select tracking_number from public.orders where id = oid) = 'EI123456789IN', 'and saves the article number';
 end $$;
+
+-- A pickup that can't be arranged is kept on the order and rings the bell once; a later success clears it.
+do $$
+declare oid uuid := (select id from t_o); bell int;
+begin
+  perform public.save_pickup(oid, null, 'Delhivery 500: down');
+  perform public.save_pickup(oid, null, 'Delhivery 500: still down');
+  select count(*) into bell from public.admin_notifications where link = '/admin/orders/' || oid and title like 'Pickup not arranged%';
+  assert bell = 1, 'one alert, not one per retry';
+  assert (select pickup_error from public.orders where id = oid) = 'Delhivery 500: still down', 'keeps the latest reason';
+  perform public.save_pickup(oid, '2027-01-04 14:00+05:30', null);
+  assert (select pickup_error is null and pickup_scheduled_at is not null from public.orders where id = oid), 'success clears the problem';
+end $$;

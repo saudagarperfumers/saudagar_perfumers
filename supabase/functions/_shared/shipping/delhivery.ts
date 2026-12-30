@@ -1,7 +1,7 @@
 // Delhivery adapter. UNVERIFIED: written from Delhivery's public developer documentation, staging first.
 // Before go-live, check every endpoint and field below against the API documents issued with the
 // owner's Delhivery account (see SETUP.md → Delhivery), then switch delhivery.mode to production.
-import { mapDelhiveryStatus, type OurStatus } from './core.ts';
+import { mapDelhiveryStatus, nextPickupDate, pickupExists, pickupRefused, type OurStatus } from './core.ts';
 
 const BASE = { staging: 'https://staging-express.delhivery.com', production: 'https://track.delhivery.com' };
 
@@ -24,7 +24,7 @@ async function call<T>(cfg: DelhiveryConfig, path: string, init: RequestInit = {
   } catch {
     // some endpoints answer with text
   }
-  if (!res.ok) throw new Error(`Delhivery ${res.status}: ${typeof data === 'string' ? data.slice(0, 200) : JSON.stringify(data).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Delhivery ${res.status}: ${typeof data === 'string' ? data.slice(0, 500) : JSON.stringify(data).slice(0, 500)}`);
   return data as T;
 }
 
@@ -92,14 +92,18 @@ export async function createShipment(cfg: DelhiveryConfig, s: ShipmentInput): Pr
 }
 
 export async function schedulePickup(cfg: DelhiveryConfig, count: number): Promise<Date> {
-  const when = new Date(Date.now() + 24 * 3600 * 1000);
-  const date = when.toISOString().slice(0, 10);
+  const date = nextPickupDate(new Date());
   const time = /^\d{2}:\d{2}$/.test(cfg.pickupTime ?? '') ? cfg.pickupTime! : '14:00';
-  await call(cfg, '/fm/request/new/', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pickup_time: `${time}:00`, pickup_date: date, pickup_location: cfg.pickupLocation, expected_package_count: count }),
-  });
+  try {
+    const answer = await call(cfg, '/fm/request/new/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pickup_time: `${time}:00`, pickup_date: date, pickup_location: cfg.pickupLocation, expected_package_count: count }),
+    });
+    if (pickupRefused(answer)) throw new Error(`Delhivery: ${JSON.stringify(answer).slice(0, 500)}`);
+  } catch (err) {
+    if (!pickupExists((err as Error).message)) throw err;
+  }
   return new Date(`${date}T${time}:00+05:30`);
 }
 

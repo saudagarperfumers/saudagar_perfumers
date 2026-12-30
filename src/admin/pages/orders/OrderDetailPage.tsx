@@ -198,6 +198,33 @@ export default function OrderDetailPage() {
             </Button>
           </div>
         )}
+        {o.status === 'PACKED' && o.pickup_scheduled_at && (
+          <p className="mt-3 text-[13px] text-[#454545]">Delhivery pickup requested for {formatOrderDateTime(o.pickup_scheduled_at)}. Keep the parcel ready with its label on.</p>
+        )}
+        {o.status === 'PACKED' && o.pickup_error && (
+          <div className="mt-3 px-3 py-2 bg-rose-50 border border-rose-200 text-[13px] text-rose-700 flex flex-wrap items-center gap-3">
+            <span className="min-w-0 break-words">The parcel is booked, but the pickup was not arranged: {o.pickup_error}</span>
+            <Button
+              size="sm"
+              variant="secondary"
+              busy={retrying}
+              onClick={async () => {
+                setRetrying(true);
+                try {
+                  await invokeFunction('shipping', { action: 'pickup', order_id: o.id });
+                  toast.success('Pickup requested.');
+                } catch (err) {
+                  toast.error(toFriendlyError(err));
+                } finally {
+                  setRetrying(false);
+                  await refresh();
+                }
+              }}
+            >
+              Request pickup again
+            </Button>
+          </div>
+        )}
         {(o as unknown as { shipping_status: string | null }).shipping_status && (
           <p className="mt-2 text-[12px] text-[#4F4F4F]">Courier says: {(o as unknown as { shipping_status: string }).shipping_status}</p>
         )}

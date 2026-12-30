@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codCollectable, isForward, isPincode, mapDelhiveryStatus, parcel, trackingUrl } from './core';
+import { codCollectable, isForward, isPincode, mapDelhiveryStatus, nextPickupDate, parcel, pickupExists, pickupRefused, trackingUrl } from './core';
 
 const box = { packaging_g: 150, default_item_g: 300, length_mm: 200, width_mm: 150, height_mm: 100 };
 
@@ -31,6 +31,28 @@ describe('mapDelhiveryStatus', () => {
     expect(mapDelhiveryStatus('Delivered', 'DL')).toBe('DELIVERED');
     expect(mapDelhiveryStatus('RTO In Transit', 'RT')).toBe('RTO');
     expect(mapDelhiveryStatus('Something new', 'XX')).toBeNull();
+  });
+});
+
+describe('pickups', () => {
+  it('asks for the next day in India', () => {
+    expect(nextPickupDate(new Date('2026-12-30T16:00:00+05:30'))).toBe('2026-12-31');
+    expect(nextPickupDate(new Date('2026-12-31T16:00:00+05:30'))).toBe('2027-01-01');
+  });
+  it('uses the India date just after midnight, when UTC is still on the day before', () =>
+    expect(nextPickupDate(new Date('2026-12-30T01:00:00+05:30'))).toBe('2026-12-31'));
+  it('skips Sunday', () => {
+    expect(nextPickupDate(new Date('2027-01-02T16:00:00+05:30'))).toBe('2027-01-04');
+    expect(nextPickupDate(new Date('2027-01-03T16:00:00+05:30'))).toBe('2027-01-04');
+  });
+  it('spots refusals sent as success, and pickups that already exist', () => {
+    expect(pickupRefused({ pickup_id: 12 })).toBe(false);
+    expect(pickupRefused({ success: false })).toBe(true);
+    expect(pickupRefused({ error: 'bad slot' })).toBe(true);
+    expect(pickupRefused('<html>')).toBe(true);
+    expect(pickupExists('{"pr_exist":true}')).toBe(true);
+    expect(pickupExists('Pickup request already exists')).toBe(true);
+    expect(pickupExists('Pickup location does not exist')).toBe(false);
   });
 });
 

@@ -1,5 +1,6 @@
 // Shipping actions. Callers: the "packed" database hook and the poll (x-shipping-secret), or an admin (JWT).
 //   {action: 'create', order_id}   book with the order's courier (Delhivery now; India Post once its API is added)
+//   {action: 'pickup', order_id}   ask Delhivery again to collect a booked parcel
 //   {action: 'cancel', order_id}   cancel the Delhivery shipment
 //   {action: 'poll'}               refresh courier status for undelivered Delhivery orders
 //   {action: 'serviceability', pincode}  Delhivery's answer for a pincode (public)
@@ -11,6 +12,21 @@ import * as indiapost from '../_shared/shipping/indiapost.ts';
 async function settings(db: ReturnType<typeof serviceClient>) {
   const { data } = await db.from('settings').select('key, value').or('key.like.delhivery.%,key.like.shipping.%,key.like.indiapost.%');
   return Object.fromEntries((data ?? []).map((r) => [r.key, r.value])) as Record<string, unknown>;
+}
+
+/** Ask for the pickup and keep the answer on the order. Returns the problem, or null when it is arranged. */
+async function arrangePickup(db: ReturnType<typeof serviceClient>, cfg: delhivery.DelhiveryConfig, orderId: string): Promise<string | null> {
+  let pickup: Date | null = null;
+  let problem: string | null = null;
+  try {
+    pickup = await delhivery.schedulePickup(cfg, 1);
+  } catch (err) {
+    console.error('pickup', err);
+    problem = (err as Error).message || 'Delhivery did not answer.';
+  }
+  const { error } = await db.rpc('save_pickup', { p_order: orderId, p_pickup: pickup?.toISOString() ?? null, p_error: problem });
+  if (error) console.error('save_pickup', error);
+  return problem;
 }
 
 Deno.serve(async (req) => {
@@ -87,6 +103,13 @@ Deno.serve(async (req) => {
     }
   }
 
+  if (body.action === 'pickup') {
+    if (!enabled) return fail('Delhivery is not switched on.', 503);
+    if (order.status !== 'PACKED' || order.courier !== 'delhivery' || !order.tracking_number) return fail('Only packed parcels booked with Delhivery can be collected.', 409);
+    const problem = await arrangePickup(db, cfg, order.id);
+    return problem ? fail(problem, 502) : json({ arranged: true });
+  }
+
   if (body.action === 'create') {
     if (order.status !== 'PACKED') return fail('Only packed orders can be booked.', 409);
     if (order.tracking_number) return json({ awb: order.tracking_number, already: true });
@@ -143,20 +166,15 @@ Deno.serve(async (req) => {
         return json({ awb: booked.awb });
       }
       const booked = await delhivery.createShipment(cfg, shipment);
-      let pickup: Date | null = null;
-      try {
-        pickup = await delhivery.schedulePickup(cfg, 1);
-      } catch (err) {
-        console.error('pickup', err);
-      }
       await db.rpc('save_shipment_booking', {
         p_order: order.id,
         p_awb: booked.awb,
         p_courier_order_id: booked.refnum,
         p_label_url: delhivery.labelUrl(cfg, booked.awb),
-        p_pickup: pickup ? pickup.toISOString() : null,
+        p_pickup: null,
         p_error: null,
       });
+      await arrangePickup(db, cfg, order.id);
       return json({ awb: booked.awb });
     } catch (err) {
       await db.rpc('save_shipment_booking', { p_order: order.id, p_awb: null, p_courier_order_id: null, p_label_url: null, p_pickup: null, p_error: (err as Error).message });

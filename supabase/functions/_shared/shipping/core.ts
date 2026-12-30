@@ -42,6 +42,23 @@ export function trackingUrl(template: string | null | undefined, awb: string): s
   return t.includes('{awb}') ? t.split('{awb}').join(encodeURIComponent(awb.trim())) : t;
 }
 
+/** The next collection day in India as YYYY-MM-DD: tomorrow, or Monday when tomorrow is a Sunday. */
+export function nextPickupDate(now: Date): string {
+  const day = new Date(now.getTime() + (24 + 5.5) * 3600 * 1000); // UTC fields now read as India time, one day on
+  if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, 10);
+}
+
+/** Delhivery keeps one open pickup per location, so "already exists" means someone is coming. UNVERIFIED on a live account. */
+export const pickupExists = (answer: string) => /already|"pr_exist":true/i.test(answer);
+
+/** A refusal can arrive with HTTP 200: an error field, success false, or a web page instead of data. */
+export function pickupRefused(answer: unknown): boolean {
+  if (!answer || typeof answer !== 'object') return true;
+  const a = answer as { success?: unknown; error?: unknown };
+  return a.success === false || !!a.error;
+}
+
 export const isPincode = (pin: string) => /^[1-9][0-9]{5}$/.test((pin ?? '').trim());
 
 /**

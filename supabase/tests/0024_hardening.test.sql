@@ -16,7 +16,7 @@ begin
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
     and p.proname = any (array['confirm_order_payment', 'set_razorpay_order', 'mark_payment_failed', 'record_refund', 'begin_refund',
-      'finish_refund', 'update_refund_status', 'apply_shipment_status', 'save_shipment_booking', 'has_role', 'handle_new_user',
+      'finish_refund', 'update_refund_status', 'apply_shipment_status', 'save_shipment_booking', 'save_pickup', 'has_role', 'handle_new_user',
       'email_claim', 'email_finish', 'email_start_campaign', 'email_log_direct']);
   assert bad is null, 'signed-in users cannot call server-only functions: ' || coalesce(bad, '');
 
