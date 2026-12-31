@@ -16,6 +16,9 @@ begin
   exception when others then if sqlerrm not like 'EMAIL_OFF%' then raise; end if; end;
   begin perform public.email_log_direct('password_reset', 'x@mail-check.dev'); raise exception 'TEST_FAIL: reset while off';
   exception when others then if sqlerrm not like 'EMAIL_OFF%' then raise; end if; end;
+  update public.settings set value = '["tester@mail-check.dev"]' where key = 'email.test_addresses';
+  assert public.email_log_direct('password_reset', 'Tester@mail-check.dev') is not null, 'off: a listed test address still gets its reset';
+  delete from public.email_outbox;
   insert into public.email_outbox (kind, to_email) values ('welcome', 'tst.one@mail-check.dev');
   assert (select count(*) from public.email_claim(5)) = 0, 'off: a queued email stays';
   delete from public.email_outbox;

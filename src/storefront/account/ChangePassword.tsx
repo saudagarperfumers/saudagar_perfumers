@@ -61,7 +61,7 @@ export default function ChangePassword() {
         <button
           type="submit"
           disabled={busy}
-          className="px-6 py-2.5 bg-tk-ink text-white dark:bg-white dark:text-tk-night text-[12px] uppercase tracking-wider rounded-[2px] cursor-pointer font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+          className="w-full sm:w-auto h-12 px-7 bg-tk-ink text-white dark:bg-tk-gold dark:text-tk-night text-[15px] rounded-[2px] cursor-pointer font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
         >
           {busy ? 'Saving…' : 'Change password'}
         </button>

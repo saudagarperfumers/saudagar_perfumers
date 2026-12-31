@@ -13,8 +13,8 @@ import { useAuth } from '../lib/auth';
 import { paths } from '../app/paths';
 
 const inputClass =
-  'w-full px-3 py-2 border border-tk-gold-line/60 dark:border-tk-gold/90 rounded-[2px] bg-transparent outline-none focus:border-tk-accent dark:focus:border-white';
-const labelClass = 'block text-[12px] uppercase tracking-wider text-[#5F5F5F] mb-1';
+  'w-full h-12 px-3.5 text-[16px] sm:text-[15px] border border-[#C4C1B9] dark:border-white/25 rounded-[2px] bg-transparent outline-none focus:border-tk-accent dark:focus:border-tk-gold';
+const labelClass = 'block text-[13.5px] font-medium text-tk-ink dark:text-white/90 mb-1.5';
 const errorClass = 'text-[12px] text-rose-600 dark:text-rose-400 mt-1';
 
 // Each tab's address under /my-account/, named as on the old site where it had one.
@@ -122,8 +122,8 @@ export default function BluorngAccountPage({ onNavigateHome }) {
       </AnimatePresence>
 
       {/* ================= 2. CLEAN EDITORIAL HERO ==================== */}
-      <section className="max-w-5xl mx-auto px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-6 pb-10 border-b border-tk-gold-line/60 dark:border-tk-gold/50">
+      <section className="max-w-5xl mx-auto px-6 sm:px-10 pt-8 sm:pt-16 pb-8 sm:pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-7 sm:pb-10 sm:border-b border-tk-gold-line/60 dark:border-tk-gold/50">
           <div className="min-w-0">
             <span className="sf-eyebrow">Your account</span>
             <h1 className="text-[28px] sm:text-[36px] font-normal tracking-[-0.015em] text-tk-ink dark:text-white leading-tight break-words">{displayName}</h1>
@@ -140,44 +140,47 @@ export default function BluorngAccountPage({ onNavigateHome }) {
             )}
           </div>
 
-          <div className="flex items-center gap-6 text-[12.5px] text-[#5F5F5F] dark:text-[#888888]">
+          <div className="flex items-center gap-3">
             {isAdmin && (
               <button
                 type="button"
                 onClick={() => navigate('/admin')}
-                className="px-4 py-2 bg-tk-ink hover:bg-tk-accent text-white dark:bg-tk-gold dark:text-tk-night text-[12px] uppercase tracking-[0.16em] rounded-[2px] transition-colors cursor-pointer"
+                className="flex-1 sm:flex-none h-11 px-5 bg-tk-ink hover:bg-tk-accent text-white dark:bg-tk-gold dark:text-tk-night text-[14px] font-medium rounded-[2px] transition-colors cursor-pointer"
               >
                 Admin panel
               </button>
             )}
             <button
+              type="button"
               onClick={handleSignOut}
-              className="text-[12px] uppercase tracking-[0.16em] text-[#6B6B6B] hover:text-tk-ink dark:hover:text-white transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none h-11 px-5 border border-[#C4C1B9] dark:border-white/30 hover:border-tk-ink dark:hover:border-white text-[14px] font-medium text-tk-ink dark:text-white rounded-[2px] transition-colors cursor-pointer"
             >
               Sign out
             </button>
           </div>
         </div>
 
-        {/* Minimal Underline Tabs */}
-        <nav className="flex flex-wrap items-center gap-x-6 sm:gap-x-8 text-[12px] pt-4 border-b border-tk-gold-line/60 dark:border-tk-gold/50">
+        {/* Four boxes on phones, one underlined row on wider screens */}
+        <nav aria-label="Your account" className="grid grid-cols-2 gap-2 sm:flex sm:gap-8 text-[14px] sm:pt-4 sm:border-b border-tk-gold-line/60 dark:border-tk-gold/50">
           {[
             { id: 'orders', label: 'Orders' },
             { id: 'offers', label: 'Offers' },
             { id: 'addresses', label: `Addresses (${addressList.length})` },
-            { id: 'details', label: 'Personal Details' },
+            { id: 'details', label: 'Personal details' },
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              aria-current={activeTab === tab.id ? 'page' : undefined}
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-4 relative uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative h-12 px-2 border rounded-[2px] sm:h-auto sm:px-0 sm:pb-4 sm:border-0 transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'text-tk-ink dark:text-white font-medium'
-                  : 'text-[#666666] hover:text-tk-ink dark:text-[#9A9A9A] dark:hover:text-white font-normal'
+                  ? 'font-medium border-tk-ink bg-tk-ink text-white dark:border-tk-gold dark:bg-tk-gold dark:text-tk-night sm:bg-transparent sm:text-tk-ink sm:dark:bg-transparent sm:dark:text-white'
+                  : 'border-[#C4C1B9] dark:border-white/25 text-[#4A4A4A] hover:text-tk-ink dark:text-[#BDBDBD] dark:hover:text-white'
               }`}
             >
               {tab.label}
-              {activeTab === tab.id && <motion.span layoutId="minimalTabIndicator" className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-tk-ink dark:bg-tk-accent-night" />}
+              {activeTab === tab.id && <motion.span layoutId="minimalTabIndicator" className="hidden sm:block absolute bottom-0 left-0 right-0 h-[1.5px] bg-tk-ink dark:bg-tk-accent-night" />}
             </button>
           ))}
         </nav>
@@ -196,9 +199,9 @@ export default function BluorngAccountPage({ onNavigateHome }) {
         {activeTab === 'addresses' && (
           <div className="space-y-8">
             <div className="flex items-center justify-between pb-3 border-b border-tk-gold-line/60 dark:border-tk-gold/50">
-              <span className="text-[12px] uppercase tracking-[0.16em] text-[#666666] font-medium">Saved Addresses ({addressList.length})</span>
-              <button onClick={openNewAddress} className="text-[12px] uppercase tracking-[0.16em] text-tk-ink dark:text-white hover:underline cursor-pointer font-medium">
-                + Add Address
+              <h2 className="text-[17px] font-medium">Saved addresses</h2>
+              <button onClick={openNewAddress} className="h-11 px-4 border border-tk-ink dark:border-tk-gold text-[14px] text-tk-ink dark:text-white rounded-[2px] cursor-pointer font-medium">
+                Add address
               </button>
             </div>
 
@@ -233,16 +236,16 @@ export default function BluorngAccountPage({ onNavigateHome }) {
                   </p>
                   <p className="text-[12px] text-[#666666] mt-2 font-mono">{formatIndianPhone(a.phone)}</p>
 
-                  <div className="mt-4 pt-3 border-t border-tk-gold-line/60 dark:border-tk-gold/50 flex flex-wrap gap-4">
-                    <button onClick={() => openEditAddress(a)} className="text-[12px] uppercase tracking-wider text-[#5F5F5F] hover:text-tk-ink dark:hover:text-white cursor-pointer">
+                  <div className="mt-4 pt-2 border-t border-tk-gold-line/60 dark:border-tk-gold/50 flex flex-wrap gap-x-6">
+                    <button onClick={() => openEditAddress(a)} className="h-11 text-[14px] text-[#4A4A4A] dark:text-white/75 hover:text-tk-ink dark:hover:text-white underline-offset-4 hover:underline cursor-pointer">
                       Edit
                     </button>
                     {!a.is_default && (
-                      <button onClick={() => handleSetDefault(a.id)} className="text-[12px] uppercase tracking-wider text-[#5F5F5F] hover:text-tk-ink dark:hover:text-white cursor-pointer">
+                      <button onClick={() => handleSetDefault(a.id)} className="h-11 text-[14px] text-[#4A4A4A] dark:text-white/75 hover:text-tk-ink dark:hover:text-white underline-offset-4 hover:underline cursor-pointer">
                         Make Default
                       </button>
                     )}
-                    <button onClick={() => handleRemoveAddress(a.id)} className="text-[12px] uppercase tracking-wider text-red-500 hover:text-red-700 cursor-pointer">
+                    <button onClick={() => handleRemoveAddress(a.id)} className="h-11 text-[14px] text-rose-700 dark:text-rose-400 underline-offset-4 hover:underline cursor-pointer">
                       Remove
                     </button>
                   </div>
@@ -261,8 +264,9 @@ export default function BluorngAccountPage({ onNavigateHome }) {
 
         {/* TAB 3: PERSONAL DETAILS */}
         {activeTab === 'details' && (
-          <div className="max-w-xl space-y-8 py-4">
-            <form onSubmit={handleSaveDetails} noValidate className="space-y-5 text-[12.5px]">
+          <div className="max-w-xl space-y-10">
+            <form onSubmit={handleSaveDetails} noValidate className="space-y-6">
+              <h2 className="text-[17px] font-medium">Personal details</h2>
               <div>
                 <label htmlFor="pd-name" className={labelClass}>Full Name</label>
                 <input id="pd-name" type="text" value={details.full_name} onChange={(e) => setDetails((d) => ({ ...d, full_name: e.target.value }))} className={inputClass} autoComplete="name" />
@@ -293,10 +297,10 @@ export default function BluorngAccountPage({ onNavigateHome }) {
                 <label htmlFor="pd-dob" className={labelClass}>Birthday</label>
                 {profile?.dob_locked ? (
                   <>
-                    <p id="pd-dob" className="px-3 py-2 border border-tk-gold-line/60 dark:border-tk-gold/50 rounded-[2px] text-tk-ink dark:text-white">
+                    <p id="pd-dob" className="h-12 px-3.5 flex items-center border border-[#C4C1B9] dark:border-white/25 rounded-[2px] text-[15px] text-tk-ink dark:text-white">
                       {formatBirthday(profile.date_of_birth)}
                     </p>
-                    <p className="text-[12px] text-[#666666] mt-1">Your birthday is saved. Contact us if it needs correcting.</p>
+                    <p className="text-[13px] text-[#5F5F5F] dark:text-white/65 mt-1.5">Your birthday is saved. Contact us if it needs correcting.</p>
                   </>
                 ) : (
                   <>
@@ -308,7 +312,7 @@ export default function BluorngAccountPage({ onNavigateHome }) {
                       onChange={(e) => setDetails((d) => ({ ...d, date_of_birth: e.target.value }))}
                       className={inputClass}
                     />
-                    <p className="text-[12px] text-[#666666] mt-1">We send a birthday gift every year. It can only be set once.</p>
+                    <p className="text-[13px] text-[#5F5F5F] dark:text-white/65 mt-1.5">We send a birthday gift every year. It can only be set once.</p>
                   </>
                 )}
                 {detailErrors.date_of_birth && <p className={errorClass}>{detailErrors.date_of_birth}</p>}
@@ -319,18 +323,18 @@ export default function BluorngAccountPage({ onNavigateHome }) {
                   type="checkbox"
                   checked={details.whatsapp_opt_in}
                   onChange={(e) => setDetails((d) => ({ ...d, whatsapp_opt_in: e.target.checked }))}
-                  className="mt-0.5 accent-tk-ink dark:accent-tk-gold"
+                  className="mt-0.5 w-5 h-5 shrink-0 accent-tk-ink dark:accent-tk-gold"
                 />
-                <span className="text-[12.5px] text-[#555555] dark:text-[#AAAAAA]">Send me new launches and offers on WhatsApp. Order updates are always sent.</span>
+                <span className="text-[14px] leading-relaxed text-[#4A4A4A] dark:text-white/75">Send me new launches and offers on WhatsApp. Order updates are always sent.</span>
               </label>
 
-              <div className="pt-4">
+              <div>
                 <button
                   type="submit"
                   disabled={saveProfile.isPending}
-                  className="px-6 py-2.5 bg-tk-ink text-white dark:bg-white dark:text-tk-night text-[12px] uppercase tracking-wider rounded-[2px] cursor-pointer font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+                  className="w-full sm:w-auto h-12 px-7 bg-tk-ink text-white dark:bg-tk-gold dark:text-tk-night text-[15px] rounded-[2px] cursor-pointer font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
                 >
-                  {saveProfile.isPending ? 'Saving…' : 'Save Changes'}
+                  {saveProfile.isPending ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </form>

@@ -235,20 +235,6 @@ export default function LuxuryPreloader({ onComplete }) {
           />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.15, ease: 'easeOut' }}
-          className="flex flex-col items-center gap-1"
-        >
-          <span className="text-[12px] sm:text-[12px] uppercase tracking-[0.36em] text-tk-accent-night/90 font-normal">
-            Haute Parfumerie · Dubai · Paris
-          </span>
-          <span className="text-[11.5px] sm:text-[11.5px] uppercase tracking-[0.26em] text-white/60 font-extralight">
-            Artisanal Niche Extraits
-          </span>
-        </motion.div>
-
         {/* 4. LUXURY MINIMAL NUMERICAL PROGRESS TRACKER */}
         <motion.div
           initial={{ opacity: 0 }}
