@@ -1,6 +1,6 @@
 # Emails
 
-Admin → Emails. Sent from the shop's Gmail (`SMTP_*`); replies go to the support email in Brand & contact.
+Admin → Emails. Sent from the shop's Gmail (`SMTP_*`); replies come back to the same mailbox.
 
 ## Switching on
 1. Put the 16-letter Google app password in `.env.local` as `SMTP_PASS`, then `npm run connect -- email`. It signs in, saves the login on the server and sends nothing.

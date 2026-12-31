@@ -109,6 +109,14 @@ export async function schedulePickup(cfg: DelhiveryConfig, count: number): Promi
 
 export const labelUrl = (cfg: DelhiveryConfig, awb: string) => `${BASE[cfg.mode]}/api/p/packing_slip?wbns=${encodeURIComponent(awb)}&pdf=true`;
 
+/** labelUrl needs our token, so the admin's browser gets the ready PDF's own link instead. */
+export async function labelPdf(cfg: DelhiveryConfig, awb: string): Promise<string> {
+  const data = await call<{ packages?: { pdf_download_link?: string }[] }>(cfg, labelUrl(cfg, awb).slice(BASE[cfg.mode].length));
+  const link = data.packages?.[0]?.pdf_download_link;
+  if (!link?.startsWith('https://')) throw new Error('Delhivery has no label for this parcel yet. Try again in a minute.');
+  return link;
+}
+
 export async function cancel(cfg: DelhiveryConfig, awb: string): Promise<void> {
   await call(cfg, '/api/p/edit', {
     method: 'POST',
