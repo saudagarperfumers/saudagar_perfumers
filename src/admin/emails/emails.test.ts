@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderEmail, type EmailInput } from '../../../supabase/functions/_shared/email';
+import { renderEmail, samplesFrom, type EmailInput } from '../../../supabase/functions/_shared/email';
 import { campaignDays, parseRamp } from './plan';
 
 const base: EmailInput = {
@@ -15,6 +15,20 @@ describe('renderEmail', () => {
     const { html, text } = renderEmail(base);
     for (const part of ['https://shop.in/logo.png', 'href="https://shop.in/shop/"', 'Black Code', 'From ₹799', 'https://wa.me/918121603164', 'mailto:shop@mail.in', 'Anakapalle']) expect(html).toContain(part);
     expect(text).toContain('Shop: https://shop.in/shop/');
+  });
+  it('states the free sample rule from the settings, only while the offer is on and in emails that show products', () => {
+    const settings = { 'samples.enabled': true, 'samples.ml_per_sample': 50, 'samples.sample_size_ml': 5, 'samples.max_per_order': 2 };
+    const { html, text } = renderEmail({ ...base, samples: samplesFrom(settings) });
+    for (const part of ['Every 50 ml of perfume you buy earns a free 5 ml sample', 'Up to 2 in one order']) {
+      expect(html).toContain(part);
+      expect(text).toContain(part);
+    }
+    expect(html).toContain('2 free samples');
+    expect(html).not.toContain('4 free samples');
+    const off = samplesFrom({ ...settings, 'samples.enabled': false });
+    expect(off).toBeNull();
+    expect(renderEmail({ ...base, samples: off }).html).not.toContain('free samples');
+    expect(renderEmail({ ...base, content: { ...base.content, show_products: false }, samples: samplesFrom(settings) }).html).not.toContain('free samples');
   });
   it('never lets a name, an order or a link become HTML', () => {
     const { html } = renderEmail({

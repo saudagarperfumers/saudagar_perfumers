@@ -32,6 +32,14 @@ export interface EmailProduct {
   image: string;
 }
 
+/** The free sample rule, from Admin → Settings → Free samples. */
+export interface EmailSamples {
+  perMl: number;
+  sizeMl: number;
+  /** Most per order */
+  max: number;
+}
+
 export interface EmailOrder {
   order_number: string;
   payment_method: string;
@@ -49,6 +57,8 @@ export interface EmailInput {
   siteUrl: string;
   logo: string;
   products: EmailProduct[];
+  /** Shown with the signature fragrances; null when free samples are switched off. */
+  samples?: EmailSamples | null;
   toName?: string | null;
   order?: EmailOrder | null;
   /** Replaces the first button's link (password reset, a customer's own order page). */
@@ -105,6 +115,32 @@ function productGrid(products: EmailProduct[], site: string): string {
   return `<tr><td style="padding:28px 24px 24px;border-top:1px solid ${LINE}"><p style="${SERIF};margin:0 0 12px;text-align:center;font-size:21px;line-height:28px;color:${INK}">Our signature fragrances</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>`;
 }
 
+/** The samples.* settings as the email shows them; null when the offer is off. */
+export function samplesFrom(s: Record<string, unknown>): EmailSamples | null {
+  const [perMl, sizeMl, max] = [Number(s['samples.ml_per_sample']), Number(s['samples.sample_size_ml']), Number(s['samples.max_per_order'] ?? 0)];
+  return s['samples.enabled'] === true && perMl > 0 && sizeMl > 0 && max > 0 ? { perMl, sizeMl, max } : null;
+}
+
+const sampleWords = (s: EmailSamples) => ({
+  title: 'Choose your own free samples',
+  offer: `Every ${s.perMl} ml of perfume you buy earns a free ${s.sizeMl} ml sample. You pick the scent.`,
+  examples: [1, 2, 4].filter((n) => n <= s.max).map((n) => ({ buy: `${n * s.perMl} ml`, get: `${n} free sample${n === 1 ? '' : 's'}` })),
+  how: `Add your perfumes to the bag, then choose your samples there. Up to ${s.max} in one order.`,
+});
+
+function samplesBlock(s: EmailSamples, site: string): string {
+  const w = sampleWords(s);
+  const cells = w.examples
+    .map((e, i) => `<td width="${Math.floor(100 / w.examples.length)}%" align="center" style="padding:14px 6px;${i ? `border-left:1px solid ${LINE}` : ''}"><span style="${SERIF};display:block;font-size:22px;line-height:28px;color:${INK}">${e.buy}</span><span style="${SANS};display:block;font-size:13px;line-height:20px;color:${SOFT}">${e.get}</span></td>`)
+    .join('');
+  return `<tr><td class="pad" style="padding:8px 32px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF8F4;border:1px solid ${GOLD}"><tr><td align="center" style="padding:26px 20px 18px">
+<p style="${SERIF};margin:0 0 8px;font-size:23px;line-height:30px;color:${INK}">${w.title}</p>
+<p style="${SANS};margin:0 0 18px;font-size:15px;line-height:24px;color:#333333">${w.offer}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:1px solid ${LINE}"><tr>${cells}</tr></table>
+<p style="${SANS};margin:16px 0 18px;font-size:14px;line-height:22px;color:${SOFT}">${w.how}</p>
+${button('Choose your perfumes', `${site}/shop/`, false)}</td></tr></table></td></tr>`;
+}
+
 /** Everything a mail app needs: subject, HTML and the plain-text version. */
 export function renderEmail(input: EmailInput): { subject: string; html: string; text: string } {
   const { content: c, brand, order, unsubscribeUrl } = input;
@@ -113,6 +149,7 @@ export function renderEmail(input: EmailInput): { subject: string; html: string;
   const hello = firstName(input.toName);
   const body = [...(hello ? [`Hello ${hello},`] : []), ...paragraphs(c.body)];
   const products = c.show_products ? input.products.slice(0, 4) : [];
+  const samples = c.show_products && input.samples ? input.samples : null;
   const subject = (order ? `${c.subject} (${order.order_number})` : c.subject).replace(/[\r\n]+/g, ' ').trim();
   const buttons = [
     c.button_label && { label: c.button_label, href: input.buttonUrl ?? `${site}${c.button_path}` },
@@ -147,6 +184,7 @@ ${body.map((p) => `<p style="${SANS};margin:0 0 16px;font-size:16px;line-height:
 ${buttons.length ? `<div style="padding-top:8px">${buttons.map((b, i) => button(b.label, b.href, i === 0)).join('')}</div>` : ''}
 </td></tr>
 ${order ? orderBlock(order) : ''}
+${samples ? samplesBlock(samples, site) : ''}
 ${products.length ? productGrid(products, site) : ''}
 <tr><td align="center" class="pad" style="background:#141414;padding:28px 32px;${SANS};font-size:13px;line-height:22px;color:#CFC8B8">
 <img src="${url(input.logo)}" width="150" alt="${esc(name)}" style="${SERIF};display:block;margin:0 auto 12px;width:150px;height:auto;border:0;color:#E9D9AE;font-size:17px">
@@ -170,6 +208,7 @@ ${unsubscribeUrl ? `<p style="margin:18px 0 0;padding-top:16px;border-top:1px so
       ]
         .filter(Boolean)
         .join('\n'),
+    samples && [sampleWords(samples).title, sampleWords(samples).offer, sampleWords(samples).how, `Choose your perfumes: ${site}/shop/`].join('\n'),
     products.length && ['Our signature fragrances', ...products.map((p) => `${p.name}, from ${inr(p.price)}: ${site}/product/${encodeURIComponent(p.slug)}/`)].join('\n'),
     [name, brand.address, ...contact.map((l) => l.label), `${site}/`].filter(Boolean).join('\n'),
     unsubscribeUrl && `Unsubscribe: ${unsubscribeUrl}`,
