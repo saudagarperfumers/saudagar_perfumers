@@ -229,7 +229,23 @@ export default function OrderDetailPage() {
           <p className="mt-2 text-[12px] text-[#4F4F4F]">Courier says: {(o as unknown as { shipping_status: string }).shipping_status}</p>
         )}
         {(o as unknown as { label_url: string | null }).label_url && (
-          <a href={(o as unknown as { label_url: string }).label_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] underline">Courier label (PDF)</a>
+          <button
+            type="button"
+            className="mt-2 inline-block text-[13px] underline"
+            onClick={async () => {
+              const tab = window.open('', '_blank'); // opened inside the click, or the browser blocks it
+              try {
+                const { url } = await invokeFunction<{ url: string }>('shipping', { action: 'label', order_id: o.id });
+                if (tab) tab.location.href = url;
+                else window.location.href = url;
+              } catch (err) {
+                tab?.close();
+                toast.error(toFriendlyError(err));
+              }
+            }}
+          >
+            Courier label (PDF)
+          </button>
         )}
       </Panel>
 

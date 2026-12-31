@@ -60,7 +60,6 @@ async function deliver(box: Mailbox, frame: Frame, to: string, mail: Omit<EmailI
   const { subject, html, text } = renderEmail({ ...frame, ...mail });
   await box.transport.sendMail({
     from: { name: frame.brand.name || 'Saudagar Perfumers', address: box.user },
-    replyTo: frame.brand.support_email || undefined,
     to: { name: '', address: to },
     subject,
     html,

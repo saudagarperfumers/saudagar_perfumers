@@ -1,6 +1,7 @@
 // Shipping actions. Callers: the "packed" database hook and the poll (x-shipping-secret), or an admin (JWT).
 //   {action: 'create', order_id}   book with the order's courier (Delhivery now; India Post once its API is added)
 //   {action: 'pickup', order_id}   ask Delhivery again to collect a booked parcel
+//   {action: 'label', order_id}    a link to the parcel's label PDF
 //   {action: 'cancel', order_id}   cancel the Delhivery shipment
 //   {action: 'poll'}               refresh courier status for undelivered Delhivery orders
 //   {action: 'serviceability', pincode}  Delhivery's answer for a pincode (public)
@@ -99,6 +100,15 @@ Deno.serve(async (req) => {
       return json({ cancelled: true });
     } catch (err) {
       await db.rpc('save_shipment_booking', { p_order: order.id, p_awb: null, p_courier_order_id: null, p_label_url: null, p_pickup: null, p_error: `Cancel failed: ${(err as Error).message}` });
+      return fail((err as Error).message, 502);
+    }
+  }
+
+  if (body.action === 'label') {
+    if (order.courier !== 'delhivery' || !order.tracking_number) return fail('This order has no Delhivery label.', 409);
+    try {
+      return json({ url: await delhivery.labelPdf(cfg, order.tracking_number) });
+    } catch (err) {
       return fail((err as Error).message, 502);
     }
   }

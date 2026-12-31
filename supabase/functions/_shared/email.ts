@@ -174,7 +174,7 @@ export function renderEmail(input: EmailInput): { subject: string; html: string;
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title>
 <style>@media (max-width:520px){.pad{padding-left:20px!important;padding-right:20px!important}}</style></head>
 <body style="margin:0;padding:0;background:#F1EEE7">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preheader)}${'&nbsp;&zwnj;'.repeat(60)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EEE7"><tr><td align="center" style="padding:24px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF">
 <tr><td align="center" style="background:#141414;padding:26px 24px;border-bottom:3px solid ${GOLD}"><a href="${url(`${site}/`)}"><img src="${url(input.logo)}" width="260" alt="${esc(name)}" style="${SERIF};display:block;width:260px;max-width:100%;height:auto;border:0;color:#E9D9AE;font-size:22px"></a></td></tr>
