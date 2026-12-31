@@ -8,6 +8,9 @@ Admin → Emails. Sent from the shop's Gmail (`SMTP_*`); replies go to the suppo
 3. Switch emails on. Password reset, order and welcome emails start; nothing older is sent.
 4. After saudagarperfumers.in shows the new site: open the campaign *New website launch* → **Start campaign**. It refuses to start while the domain still shows the old site.
 
+## Free sample offer
+The box shows in every email with "Show the free sample offer and signature fragrances" on. Its numbers come from Settings → Free samples; it disappears when samples are switched off.
+
 ## Limits (enforced in the database, `email_claim` in `0052_emails.sql`)
 - Campaigns: the day's step of the plan, 10 am to 8 pm, and never while 400 emails went out in the last 24 hours.
 - Everything together: 480 in 24 hours. Gmail's own limit is 500.

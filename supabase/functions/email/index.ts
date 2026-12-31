@@ -9,7 +9,7 @@
 import nodemailer from 'npm:nodemailer@6.9.16';
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { CORS, caller, fail, friendly, fromHook, json, safeEqual, serviceClient } from '../_shared/razorpay.ts';
-import { renderEmail, type EmailContent, type EmailInput, type EmailOrder, type EmailProduct } from '../_shared/email.ts';
+import { renderEmail, samplesFrom, type EmailContent, type EmailInput, type EmailOrder, type EmailProduct } from '../_shared/email.ts';
 
 const env = (name: string) => (Deno.env.get(name) ?? '').trim();
 const LOGO = `${env('SUPABASE_URL')}/storage/v1/object/public/media/email/logo.png`;
@@ -33,12 +33,12 @@ function mailbox() {
   };
 }
 type Mailbox = NonNullable<ReturnType<typeof mailbox>>;
-type Frame = Pick<EmailInput, 'brand' | 'siteUrl' | 'logo' | 'products'>;
+type Frame = Pick<EmailInput, 'brand' | 'siteUrl' | 'logo' | 'products' | 'samples'>;
 
 async function loadFrame(db: SupabaseClient): Promise<Frame> {
   const [brand, settings, products] = await Promise.all([
     db.from('site_blocks').select('value').eq('key', 'brand').maybeSingle(),
-    db.from('settings').select('key, value').in('key', ['email.site_url', 'email.image_copies']),
+    db.from('settings').select('key, value').or('key.in.(email.site_url,email.image_copies),key.like.samples.%'),
     db.from('products').select('slug, name, min_price, product_media(url, kind, position)').eq('is_featured', true).eq('is_active', true).order('name').limit(4),
   ]);
   for (const r of [brand, settings, products]) if (r.error) throw r.error;
@@ -48,6 +48,7 @@ async function loadFrame(db: SupabaseClient): Promise<Frame> {
     brand: brand.data?.value ?? {},
     siteUrl: String(setting['email.site_url'] ?? '').replace(/\/+$/, ''),
     logo: LOGO,
+    samples: samplesFrom(setting),
     products: (products.data ?? []).flatMap((p): EmailProduct[] => {
       const media = (p.product_media as { url: string; kind: string; position: number }[]).filter((m) => m.kind === 'image').sort((a, b) => a.position - b.position)[0];
       return media ? [{ slug: p.slug, name: p.name, price: p.min_price, image: copies[media.url] ?? media.url }] : [];

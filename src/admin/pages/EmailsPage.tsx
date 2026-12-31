@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { renderEmail, type EmailContent, type EmailOrder, type EmailProduct } from '../../../supabase/functions/_shared/email';
+import { renderEmail, samplesFrom, type EmailContent, type EmailOrder, type EmailProduct, type EmailSamples } from '../../../supabase/functions/_shared/email';
 import { supabase, SUPABASE_URL } from '../../lib/supabase';
 import { throwIf } from '../catalog/api';
 import { toFriendlyError } from '../../lib/errors';
@@ -90,7 +90,7 @@ export default function EmailsPage() {
     queryKey: ['admin', 'emails', 'frame'],
     queryFn: async () => {
       const [settings, products] = await Promise.all([
-        throwIf(supabase.from('settings').select('key, value').like('key', 'email.%')),
+        throwIf(supabase.from('settings').select('key, value').or('key.like.email.%,key.like.samples.%')),
         throwIf(supabase.from('products').select('slug, name, min_price, product_media(url, kind, position)').eq('is_featured', true).eq('is_active', true).order('name').limit(4)),
       ]);
       const s = Object.fromEntries((settings as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
@@ -98,6 +98,7 @@ export default function EmailsPage() {
       return {
         enabled: s['email.enabled'] === true,
         siteUrl: String(s['email.site_url'] ?? ''),
+        samples: samplesFrom(s),
         products: (products as unknown as { slug: string; name: string; min_price: number; product_media: { url: string; kind: string; position: number }[] }[]).flatMap((p): EmailProduct[] => {
           const image = p.product_media.filter((m) => m.kind === 'image').sort((a, b) => a.position - b.position)[0];
           return image ? [{ slug: p.slug, name: p.name, price: p.min_price, image: copies[image.url] ?? image.url }] : [];
@@ -247,7 +248,7 @@ function Preview({ html, width }: { html: string; width: number }) {
 function Editor({ saved, brand, frame, overview, on, mailbox, refresh, onDeleted }: {
   saved: Draft;
   brand: Record<string, string>;
-  frame: { siteUrl: string; products: EmailProduct[] };
+  frame: { siteUrl: string; products: EmailProduct[]; samples: EmailSamples | null };
   overview: Overview;
   on: boolean;
   mailbox: string | null;
@@ -287,6 +288,7 @@ function Editor({ saved, brand, frame, overview, on, mailbox, refresh, onDeleted
         siteUrl: frame.siteUrl,
         logo: `${SUPABASE_URL}/storage/v1/object/public/media/email/logo.png`,
         products: frame.products,
+        samples: frame.samples,
         toName: 'Asha',
         order: sampleOrder(draft.key),
         unsubscribeUrl: withUnsubscribe ? `${frame.siteUrl}/unsubscribe/` : undefined,
@@ -419,8 +421,8 @@ function Editor({ saved, brand, frame, overview, on, mailbox, refresh, onDeleted
             {placeField('')}
             {placeField('2')}
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[13.5px] font-semibold text-[#222222]">Show the signature fragrances</span>
-              <Toggle checked={draft.show_products} onChange={(v) => set({ show_products: v })} label="Show the signature fragrances" />
+              <span className="text-[13.5px] font-semibold text-[#222222]">Show the free sample offer and signature fragrances</span>
+              <Toggle checked={draft.show_products} onChange={(v) => set({ show_products: v })} label="Show the free sample offer and signature fragrances" />
             </div>
           </div>
         </Panel>
