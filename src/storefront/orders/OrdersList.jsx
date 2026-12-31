@@ -49,9 +49,9 @@ export default function OrdersList() {
               ))}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-tk-ink dark:text-white">
-                {o.order_number}
-                <span className="ml-2 text-[12px] uppercase tracking-[0.14em] text-tk-accent-ink dark:text-tk-accent-night">{ORDER_STATUS_LABEL[o.status] ?? o.status}</span>
+              <p className="flex flex-wrap gap-x-2 text-[14px] font-medium text-tk-ink dark:text-white">
+                <span className="whitespace-nowrap">{o.order_number}</span>
+                <span className="text-[13px] font-normal text-tk-accent-ink dark:text-tk-accent-night">{ORDER_STATUS_LABEL[o.status] ?? o.status}</span>
               </p>
               <p className="text-[12.5px] text-[#5F5F5F] dark:text-[#999999] mt-0.5 truncate">
                 {formatOrderDate(o.created_at)} · {count} item{count === 1 ? '' : 's'} · {items.map((i) => i.product_name).join(', ')}

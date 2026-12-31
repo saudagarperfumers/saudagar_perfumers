@@ -19,6 +19,7 @@ export function useAccount() {
       const { data, error } = await supabase
         .from('addresses')
         .select('*')
+        .eq('user_id', uid!) // admins may read every address, so ask only for our own
         .order('is_default', { ascending: false })
         .order('created_at', { ascending: false });
       if (error) throw error;

@@ -1,5 +1,6 @@
 import { useState, type ReactNode, type InputHTMLAttributes } from 'react';
 import { Link } from 'react-router';
+import { Eye, EyeOff } from 'lucide-react';
 import { useBlock } from '../../cms/useSite';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
@@ -53,13 +54,13 @@ export function AuthField({ label, error, hint, id, type, ...input }: FieldProps
           type={secret && shown ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${fieldId}-note` : undefined}
-          className={`w-full h-12 px-3.5 border bg-white dark:bg-white/[0.05] text-[16px] sm:text-[15px] text-tk-ink dark:text-white outline-none transition-colors rounded-[2px] ${secret ? 'pr-16' : ''} ${
+          className={`w-full h-12 px-3.5 border bg-white dark:bg-white/[0.05] text-[16px] sm:text-[15px] text-tk-ink dark:text-white outline-none transition-colors rounded-[2px] ${secret ? 'pr-12' : ''} ${
             error ? 'border-rose-500' : 'border-[#C4C1B9] dark:border-white/25 focus:border-tk-accent dark:focus:border-tk-gold'
           }`}
         />
         {secret && (
-          <button type="button" aria-controls={fieldId} aria-pressed={shown} onClick={() => setShown(!shown)} className="absolute right-0 inset-y-0 px-4 text-[13px] text-[#5F5F5F] dark:text-white/70 hover:text-tk-ink dark:hover:text-white">
-            {shown ? 'Hide' : 'Show'}
+          <button type="button" aria-controls={fieldId} aria-label={shown ? 'Hide characters' : 'Show characters'} onClick={() => setShown(!shown)} className="absolute right-0 inset-y-0 w-12 flex items-center justify-center text-[#5F5F5F] dark:text-white/70 hover:text-tk-ink dark:hover:text-white">
+            {shown ? <EyeOff size={20} strokeWidth={1.6} aria-hidden /> : <Eye size={20} strokeWidth={1.6} aria-hidden />}
           </button>
         )}
       </div>
