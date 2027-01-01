@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import StudioCredit from './StudioCredit';
 import { useSmoothScroll } from './motion/SmoothScrollProvider.jsx';
 import { useBlock, useGo } from '../cms/useSite';
 import { supabase } from '../lib/supabase';
@@ -227,6 +228,7 @@ export default function BluorngFooter({
           </ul>
         </div>
 
+        <StudioCredit className="mt-9 text-center" />
       </div>
     </footer>
   );

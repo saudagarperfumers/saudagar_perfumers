@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useBlock } from '../../cms/useSite';
 import { useAuth } from '../../lib/auth';
 import { toFriendlyError } from '../../lib/errors';
+import StudioCredit from '../../components/StudioCredit';
 import BrandPanel from './BrandPanel';
 
 /** Sign in, create account and the password pages: the brand panel on one side, the form on the other.
@@ -31,6 +32,7 @@ export function AuthLayout({ eyebrow, title, children, footer }: { eyebrow: stri
             {footer && <div className="mt-8 text-[14px] text-[#5F5F5F] dark:text-white/70">{footer}</div>}
           </div>
         </main>
+        <StudioCredit className="px-5 pb-7 text-center" />
       </div>
     </div>
   );
