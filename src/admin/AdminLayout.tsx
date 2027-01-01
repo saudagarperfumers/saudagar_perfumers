@@ -5,6 +5,7 @@ import NotificationsBell from './NotificationsBell';
 import AdminSearch, { SearchButton } from './AdminSearch';
 import GuideDrawer from './guide/GuideDrawer';
 import { GuideContext } from './guide/GuideContext';
+import StudioCredit from '../components/StudioCredit';
 import { useAuth } from '../lib/auth';
 import { ADMIN_NAV } from './nav';
 
@@ -111,6 +112,7 @@ export default function AdminLayout() {
           <LogOut size={13} /> Sign out
         </button>
       </div>
+      <StudioCredit onDark className="pt-1" />
     </div>
   );
 

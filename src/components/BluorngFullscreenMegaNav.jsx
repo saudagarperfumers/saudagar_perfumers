@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import StudioCredit from './StudioCredit';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBlock, useGo } from '../cms/useSite';
 import { posterFor } from '../lib/media';
@@ -510,8 +511,9 @@ export default function BluorngFullscreenMegaNav({
           </main>
 
           {/* ================= 3. MINIMAL FOOTER ================= */}
-          <footer className="relative z-10 w-full px-6 sm:px-12 lg:px-16 py-5 flex items-center justify-between text-[12px] text-[#666666] dark:text-white/50 uppercase tracking-[0.14em]">
+          <footer className="relative z-10 w-full px-6 sm:px-12 lg:px-16 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[12px] text-[#666666] dark:text-white/50 uppercase tracking-[0.14em]">
             <span>{nav.footer_text}</span>
+            <StudioCredit />
             <span className="hidden sm:inline text-[#707070] dark:text-white/60">Esc to close</span>
           </footer>
         </motion.div>
