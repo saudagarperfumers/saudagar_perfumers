@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePaged } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches } from '../../ui/ListTools';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -54,7 +55,14 @@ export default function RefundsPage() {
     queryKey: ['admin', 'refunds-due'],
     queryFn: async () => (await rpc<DueRow[]>('refunds_due', {})) ?? [],
   });
-  const paged = usePaged(rows, 25, rows.length);
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState('');
+  const [how, setHow] = useState('');
+  const key = `${search}|${state}|${how}`;
+  const found = rows.filter((r) => matches(search, r.order.order_number, r.order.customer_name, r.razorpay_refund_id, r.reference) && (!state || r.status === state) && (!how || r.method === how));
+  const paged = usePaged(found, 25, key);
+  const dueFound = due.filter((d) => matches(search, d.order_number, d.customer_name));
+  const duePaged = usePaged(dueFound, 10, search);
   const [managing, setManaging] = useState<RefundRow | null>(null);
   const [status, setStatus] = useState<RefundRow['status']>('PROCESSING');
   const [note, setNote] = useState('');
@@ -70,14 +78,23 @@ export default function RefundsPage() {
         description="Online refunds go back through Razorpay to the card, UPI or bank the customer used. Cash orders are refunded by UPI or bank transfer from the return, and recorded here."
       />
 
-      {due.length > 0 && (
+      <ListTools
+        search={search}
+        onSearch={setSearch}
+        placeholder="Search order, customer or reference"
+        filters={[
+          { label: 'Refund status', value: state, onChange: setState, options: [['', 'Any status'], ['PROCESSING', 'Processing'], ['REFUNDED', 'Refunded'], ['FAILED', 'Failed']] },
+          { label: 'How it was refunded', value: how, onChange: setHow, options: [['', 'Razorpay and UPI / bank'], ['RAZORPAY', 'Razorpay'], ['MANUAL', 'UPI / bank']] },
+        ]}
+      />
+      {dueFound.length > 0 && (
         <section aria-labelledby="due-h" className="mb-6 bg-white border border-rose-200">
           <div className="px-4 py-3 border-b border-rose-200 bg-rose-50">
             <h2 id="due-h" className="text-[14px] font-semibold text-rose-800">Refunds due · {due.length}</h2>
             <p className="text-[13px] text-rose-800/80">Paid online orders that were cancelled or came back, with money still to return.</p>
           </div>
           <ul className="divide-y divide-[#E9E7E2]">
-            {due.map((d) => (
+            {duePaged.rows.map((d) => (
               <li key={d.order_id} className="px-4 py-3 flex flex-wrap items-center gap-3 justify-between text-[14px]">
                 <div>
                   <Link to={`/admin/orders/${d.order_id}`} className="font-medium hover:underline">{d.order_number}</Link>
@@ -92,6 +109,7 @@ export default function RefundsPage() {
               </li>
             ))}
           </ul>
+          <div className="px-4 pb-3"><Pager page={duePaged.page} pageCount={duePaged.pageCount} onPage={duePaged.setPage} from={duePaged.from} to={duePaged.to} total={duePaged.total} noun="refunds due" /></div>
         </section>
       )}
 
@@ -108,8 +126,8 @@ export default function RefundsPage() {
           </thead>
           <tbody className="divide-y divide-[#E9E7E2]">
             {isLoading && <tr><td colSpan={5} className="px-3 py-6 text-[#4A4A4A]">Loading…</td></tr>}
-            {!isLoading && rows.length === 0 && (
-              <tr><td colSpan={5} className="px-3 py-6 text-[#4A4A4A]">No refunds yet. Refunds you make from an order or a return appear here.</td></tr>
+            {!isLoading && found.length === 0 && (
+              <tr><td colSpan={5} className="px-3 py-6 text-[#4A4A4A]">{rows.length ? 'Nothing matches.' : 'No refunds yet. Refunds you make from an order or a return appear here.'}</td></tr>
             )}
             {paged.rows.map((r) => (
               <tr key={r.id}>

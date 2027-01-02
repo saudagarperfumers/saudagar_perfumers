@@ -90,8 +90,8 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     fields: [...header, t('side_label', 'Side label'), t('cta_label', 'Button text'), link('cta_link', 'Button goes to'), { key: 'source', label: 'Products', type: 'product_source' }],
   },
   product_showcase: {
-    label: 'Products showcase (dark)',
-    description: 'Products on a dark background, e.g. gift sets. Pick them by hand or let them fill automatically.',
+    label: 'Products in a framed box',
+    description: 'Large product cards inside a gold frame, e.g. gift sets. Pick them by hand or let them fill automatically.',
     component: BluorngCustomExclusive,
     fields: [...header, t('side_label', 'Side label'), t('cta_label', 'Button text'), link('cta_link', 'Button goes to'), { key: 'source', label: 'Products', type: 'product_source' }],
   },
@@ -270,7 +270,7 @@ export const SECTION_TYPES: Record<string, SectionDef> = {
     component: ListingHeaderSection,
     only: 'listing-page',
     required: true,
-    fields: [],
+    fields: [media('image', 'Picture for the shop page', 'image', 'Also used by categories and collections without their own picture.')],
   },
   listing_grid: {
     label: 'Products with filters',

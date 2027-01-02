@@ -1,3 +1,4 @@
+import { sanitizeHtml, hasText } from '../../lib/richText';
 import React from 'react';
 import { useSectionContext } from '../../cms/SectionContext';
 import BluorngProductCard from '../../components/BluorngProductCard.jsx';
@@ -50,7 +51,9 @@ export function ProductCompositionSection({ config = {} }) {
   const notes = product.detail.notes;
   const showNotes = config.show_notes !== false && ['top', 'heart', 'base'].some((k) => (notes?.[k] ?? []).length > 0);
   const showAccords = config.show_accords !== false && (product.accords?.length ?? 0) > 0;
-  const hasLeft = showNotes || showAccords;
+  // A set of several perfumes has no single Top/Heart/Base list; its description says what is inside.
+  const about = !showNotes && hasText(product.detail.description) ? product.detail.description : null;
+  const hasLeft = showNotes || showAccords || !!about;
   return (
     <div className="w-full bg-[#FFFFFF] dark:bg-tk-night border-t border-tk-gold-line/60 dark:border-tk-gold/50 px-6 sm:px-10 lg:px-16 py-14 sm:py-16 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
@@ -65,6 +68,12 @@ export function ProductCompositionSection({ config = {} }) {
           {hasLeft && (
             <div className="lg:col-span-7 xl:col-span-8 space-y-6 min-w-0">
               {showNotes && <NotePyramid notes={product.detail.notes} />}
+              {about && (
+                <div
+                  className="rounded-[2px] border border-tk-gold-line/60 dark:border-tk-gold/45 bg-[#FFFDF8] dark:bg-white/[0.02] p-5 sm:p-6 text-[14.5px] leading-relaxed text-[#3A3A3A] dark:text-white/80 [&_p]:mb-3 [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:font-semibold [&_h3]:text-tk-ink dark:[&_h3]:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1.5 [&_strong]:text-tk-ink dark:[&_strong]:text-white"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(about) }}
+                />
+              )}
               {showAccords && <AccordBars accords={product.accords} />}
             </div>
           )}

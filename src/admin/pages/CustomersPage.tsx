@@ -32,8 +32,8 @@ interface CustomerRow {
 const SIZE = 50;
 const fmtBirthday = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
-async function fetchCustomers(search: string, page: number, size = SIZE) {
-  const { data, error } = await supabase.rpc('admin_customers', { p_search: search || undefined, p_page: page, p_page_size: size });
+async function fetchCustomers(search: string, filter: string, page: number, size = SIZE) {
+  const { data, error } = await supabase.rpc('admin_customers', { p_search: search || undefined, p_page: page, p_page_size: size, p_filter: filter || undefined });
   if (error) throw error;
   return data as unknown as { count: number; rows: CustomerRow[] };
 }
@@ -44,11 +44,12 @@ export default function CustomersPage() {
   const [params] = useSearchParams();
   const [input, setInput] = useState(() => params.get('q') ?? '');
   const [search, setSearch] = useState(() => params.get('q') ?? '');
+  const [filter, setFilter] = useState('');
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
   const [dob, setDob] = useState('');
   const [exporting, setExporting] = useState(false);
-  const { data, isLoading, error } = useQuery({ queryKey: ['admin', 'customers', search, page], queryFn: () => fetchCustomers(search, page) });
+  const { data, isLoading, error } = useQuery({ queryKey: ['admin', 'customers', search, filter, page], queryFn: () => fetchCustomers(search, filter, page) });
   const pages = Math.max(1, Math.ceil((data?.count ?? 0) / SIZE));
 
   const exportAll = async () => {
@@ -56,7 +57,7 @@ export default function CustomersPage() {
     try {
       const all: CustomerRow[] = [];
       for (let p = 0; ; p++) {
-        const chunk = await fetchCustomers(search, p, 200);
+        const chunk = await fetchCustomers(search, filter, p, 200);
         all.push(...chunk.rows);
         if (all.length >= chunk.count || chunk.rows.length === 0) break;
       }
@@ -75,9 +76,17 @@ export default function CustomersPage() {
         description="Everyone with an account. Birthdays power the birthday codes under Coupons."
         actions={<Button variant="secondary" busy={exporting} onClick={exportAll}><Download size={14} /> Export CSV</Button>}
       />
-      <form className="flex gap-2 mb-4 max-w-[480px]" onSubmit={(e) => { e.preventDefault(); setPage(0); setSearch(input.trim()); }}>
+      <form className="flex flex-wrap sm:flex-nowrap gap-2 mb-4 max-w-[720px]" onSubmit={(e) => { e.preventDefault(); setPage(0); setSearch(input.trim()); }}>
         <TextInput placeholder="Name, email or phone" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Search customers" />
         <Button type="submit" variant="secondary">Search</Button>
+        <select aria-label="Show" value={filter} onChange={(e) => { setPage(0); setFilter(e.target.value); }} className="border border-[#C4C1B9] px-2 py-2 text-[14px] bg-white">
+          <option value="">All customers</option>
+          <option value="ordered">Have ordered</option>
+          <option value="repeat">Ordered more than once</option>
+          <option value="none">Never ordered</option>
+          <option value="birthday">Birthday saved</option>
+          <option value="offers">Said yes to offers</option>
+        </select>
       </form>
       {error && <p className="text-[14px] text-rose-600 mb-3">{toFriendlyError(error)}</p>}
       <div className="bg-white border border-[#E2E0DB] overflow-x-auto">
@@ -94,7 +103,7 @@ export default function CustomersPage() {
           </thead>
           <tbody className="divide-y divide-[#E9E7E2]">
             {isLoading && <tr><td colSpan={6} className="px-3 py-6 text-[#4A4A4A]">Loading…</td></tr>}
-            {!isLoading && (data?.rows ?? []).length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-[#4A4A4A]">No customers {search ? 'match' : 'yet'}.</td></tr>}
+            {!isLoading && (data?.rows ?? []).length === 0 && <tr><td colSpan={6} className="px-3 py-6 text-[#4A4A4A]">No customers {search || filter ? 'match' : 'yet'}.</td></tr>}
             {(data?.rows ?? []).map((c) => (
               <tr key={c.id}>
                 <td className="px-3 py-2.5">

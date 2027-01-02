@@ -2,6 +2,7 @@ import { ListHead } from '../../ui/ListHead';
 import { useEffect, useState } from 'react';
 import { usePaged } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches } from '../../ui/ListTools';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -78,7 +79,10 @@ export default function ReturnsPage() {
       return (await throwIf(q)) as unknown as ReturnRow[];
     },
   });
-  const paged = usePaged(rows, 20, rows.length);
+  const [search, setSearch] = useState('');
+  const [reason, setReason] = useState('');
+  const found = rows.filter((r) => matches(search, r.order.order_number, r.order.customer_name, r.order.customer_phone, r.details) && (!reason || r.reason === reason));
+  const paged = usePaged(found, 20, `${filter}|${search}|${reason}`);
   const current = rows.find((r) => r.id === openId) ?? null;
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'returns'] });
 
@@ -97,9 +101,10 @@ export default function ReturnsPage() {
           </button>
         ))}
       </div>
+      <ListTools search={search} onSearch={setSearch} placeholder="Search order, customer or phone" filters={[{ label: 'Reason', value: reason, onChange: setReason, options: [['', 'Any reason'], ...RETURN_REASONS.map((r) => [r.value, r.label] as const)] }]} />
       <div className="bg-white border border-[#E2E0DB] divide-y divide-[#E9E7E2]">
         {isLoading && <p className="px-3 py-6 text-[14px] text-[#4A4A4A]">Loading…</p>}
-        {!isLoading && rows.length === 0 && <p className="px-3 py-6 text-[14px] text-[#4A4A4A]">Nothing here.</p>}
+        {!isLoading && found.length === 0 && <p className="px-3 py-6 text-[14px] text-[#4A4A4A]">Nothing here.</p>}
         {paged.rows.length > 0 && (
           <ListHead className="!px-3">
             <span className="flex-1">Order and customer</span>

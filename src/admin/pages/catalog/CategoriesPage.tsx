@@ -5,6 +5,7 @@ import { useBlock } from '../../../cms/useSite';
 import { useMemo, useState } from 'react';
 import { usePaged } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches, isShown, SHOWN_OPTIONS } from '../../ui/ListTools';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../../lib/supabase';
@@ -51,7 +52,10 @@ export default function CategoriesPage() {
   const brandName = useBlock<Record<string, string>>('brand')?.name || 'Saudagar Perfumers';
   const invalidate = useInvalidateCatalog();
   const tree = useMemo(() => flattenTree(rows), [rows]);
-  const paged = usePaged(tree, 25);
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState('');
+  const found = tree.filter(({ row }) => matches(search, row.name, row.slug) && isShown(shown, row.is_active));
+  const paged = usePaged(found, 25, `${search}|${shown}`);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState<CategoryRow | null>(null);
@@ -134,7 +138,9 @@ export default function CategoriesPage() {
           </Button>
         }
       />
+      <ListTools search={search} onSearch={setSearch} placeholder="Search categories" filters={[{ label: 'Shown or hidden', value: shown, onChange: setShown, options: SHOWN_OPTIONS }]} />
       <div className="bg-white border border-[#E2E0DB] divide-y divide-[#E9E7E2]">
+        {rows.length > 0 && found.length === 0 && <p className="px-4 py-6 text-[14px] text-[#4A4A4A]">Nothing matches.</p>}
         {paged.rows.length > 0 && (
           <ListHead className="!px-3">
             <span className="flex-1">Category (sub-categories are indented)</span>

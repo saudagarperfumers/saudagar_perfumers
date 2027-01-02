@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { usePaged, spliceOrder } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches, isShown, SHOWN_OPTIONS } from '../../ui/ListTools';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../../lib/supabase';
@@ -34,7 +35,10 @@ export default function ScentProfilePage() {
   });
   const meta = OPTION_KINDS.find((k) => k.kind === kind)!;
   const list = options.filter((o) => o.kind === kind);
-  const paged = usePaged(list, 25, kind);
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState('');
+  const found = list.filter((o) => matches(search, o.label, o.description) && isShown(shown, o.is_active));
+  const paged = usePaged(found, 25, `${kind}|${search}|${shown}`);
 
   const refresh = async () => {
     await refetch();
@@ -89,8 +93,10 @@ export default function ScentProfilePage() {
         ))}
       </div>
       <Panel title={meta.label} description={meta.help || 'Drag to reorder.'}>
+        <ListTools search={search} onSearch={setSearch} placeholder="Search options" filters={[{ label: 'Shown or hidden', value: shown, onChange: setShown, options: SHOWN_OPTIONS }]} />
         <SortableList
           items={paged.rows}
+          disabled={!!search.trim() || !!shown}
           onReorder={async (ids) => {
             try {
               await rpc('reorder_rows', { p_table: 'attribute_options', p_ids: spliceOrder(list.map((x) => x.id), paged.from - 1, ids) });
@@ -118,7 +124,7 @@ export default function ScentProfilePage() {
           )}
         />
         <Pager page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} from={paged.from} to={paged.to} total={paged.total} noun="options" />
-        {list.length === 0 && <p className="text-[13px] text-[#4F4F4F] mb-3">No options yet.</p>}
+        {found.length === 0 && <p className="text-[13px] text-[#4F4F4F] mb-3">{list.length ? 'Nothing matches.' : 'No options yet.'}</p>}
         <Button size="sm" variant="secondary" onClick={() => { setError(''); setDraft({ kind, label: '', slug: '', description: '', badge: '', is_active: true }); }}>
           <Plus size={12} /> Add option
         </Button>

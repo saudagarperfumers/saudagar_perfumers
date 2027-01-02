@@ -79,10 +79,10 @@ export function TodayView({ d }: { d: Insights['today'] }) {
   );
 }
 
-export function OrdersView({ d, days }: { d: Insights['pipeline']; days: number }) {
+export function OrdersView({ d, period }: { d: Insights['pipeline']; period: string }) {
   return (
     <div className="space-y-5">
-      <Panel title="Where orders are now" description={`Each step opens those orders. Delivered counts the last ${days} days.`}>
+      <Panel title="Where orders are now" description={`Each step opens those orders. Delivered counts ${period}.`}>
         <ol className="grid gap-2 grid-cols-2 md:grid-cols-5" aria-label="Order steps">
           {d.steps.map((s, i) => (
             <li key={s.status} className="relative">
@@ -98,7 +98,7 @@ export function OrdersView({ d, days }: { d: Insights['pipeline']; days: number 
           ))}
         </ol>
         <p className="mt-3 text-[13px] text-[#454545]">
-          Last {days} days: {d.cancelled} cancelled · {d.rto} returned to us (RTO).
+          {period[0].toUpperCase() + period.slice(1)}: {d.cancelled} cancelled · {d.rto} returned to us (RTO).
         </p>
       </Panel>
 
@@ -184,12 +184,12 @@ function SplitBar({ parts }: { parts: { label: string; value: number; count: num
   );
 }
 
-export function PaymentsView({ d, days }: { d: Insights['payments']; days: number }) {
+export function PaymentsView({ d, period }: { d: Insights['payments']; period: string }) {
   const refundRate = d.revenue > 0 ? Math.round((Number(d.refunds.amount) / Number(d.revenue)) * 1000) / 10 : 0;
   const rtoRate = d.cod_shipped > 0 ? Math.round((d.rto_cod / d.cod_shipped) * 1000) / 10 : 0;
   return (
     <div className="space-y-5">
-      <Panel title={`How customers paid · last ${days} days`} description="Revenue from orders that count as sales (cancelled and unpaid online orders left out).">
+      <Panel title={`How customers paid · ${period}`} description="Revenue from orders that count as sales (cancelled and unpaid online orders left out).">
         <SplitBar
           parts={[
             { label: 'Cash on delivery', value: Number(d.cod.revenue), count: d.cod.orders, color: COD_COLOR },
@@ -199,7 +199,7 @@ export function PaymentsView({ d, days }: { d: Insights['payments']; days: numbe
       </Panel>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Stat label="Cash still to collect" value={formatINR(Number(d.cod_to_collect.amount))} hint={`${d.cod_to_collect.orders} COD orders not delivered yet`} to="/admin/orders?status=SHIPPED" />
-        <Stat label={`Refunded · ${days} days`} value={formatINR(Number(d.refunds.amount))} hint={`${d.refunds.count} refunds`} to="/admin/refunds" />
+        <Stat label={`Refunded · ${period}`} value={formatINR(Number(d.refunds.amount))} hint={`${d.refunds.count} refunds`} to="/admin/refunds" />
         <Stat label="Refund rate" value={`${refundRate}%`} hint="Refunds as a share of revenue" />
         <Stat label="COD returned to us" value={`${rtoRate}%`} hint={`${d.rto_cod} of ${d.cod_shipped} COD parcels shipped came back`} to="/admin/orders?status=RTO" />
       </div>
@@ -224,7 +224,7 @@ function StockList({ rows, empty, right }: { rows: { id: string; product: string
   );
 }
 
-export function StockView({ d, days }: { d: Insights['stock']; days: number }) {
+export function StockView({ d, period }: { d: Insights['stock']; period: string }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -244,10 +244,10 @@ export function StockView({ d, days }: { d: Insights['stock']; days: number }) {
             right={(r: { stock: number | null; ml: number | null }) => (r.ml !== null ? `${Number(r.ml).toLocaleString('en-IN')} ml left` : `${r.stock} left`)}
           />
         </Panel>
-        <Panel title={`Best sellers · ${days} days`}>
+        <Panel title={`Best sellers · ${period}`}>
           <StockList rows={d.best} empty="No sales in this period yet." right={(r: { units: number; revenue: number }) => `${r.units} sold · ${formatINR(Number(r.revenue))}`} />
         </Panel>
-        <Panel title={`Not selling · ${days} days`} description="Live products older than the period with no sales in it. Consider a feature, a coupon, or a sample.">
+        <Panel title={`Not selling · ${period}`} description="Live products older than the period with no sales in it. Consider a feature, a coupon, or a sample.">
           <StockList rows={d.slow} empty="Every live product sold at least once." right={(r: { stock: number | null }) => `${r.stock ?? 0} in stock`} />
         </Panel>
       </div>

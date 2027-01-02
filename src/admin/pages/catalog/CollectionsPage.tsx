@@ -5,6 +5,7 @@ import { useBlock } from '../../../cms/useSite';
 import { useEffect, useMemo, useState } from 'react';
 import { usePaged, spliceOrder } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches, isShown, SHOWN_OPTIONS } from '../../ui/ListTools';
 import { ExternalLink, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../../lib/supabase';
@@ -112,7 +113,11 @@ export default function CollectionsPage() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState<CollectionRow | null>(null);
-  const paged = usePaged(rows, 25);
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState('');
+  const found = rows.filter((c) => matches(search, c.name, c.slug, ...c.aliases) && isShown(shown, c.is_active));
+  const narrowed = !!search.trim() || !!shown;
+  const paged = usePaged(found, 25, `${search}|${shown}`);
   useEditParam(rows, (c) => { setError(''); setDraft(toDraft(c)); });
 
   const refresh = async () => {
@@ -169,18 +174,21 @@ export default function CollectionsPage() {
           </Button>
         }
       />
+      <ListTools search={search} onSearch={setSearch} placeholder="Search collections" filters={[{ label: 'Shown or hidden', value: shown, onChange: setShown, options: SHOWN_OPTIONS }]} />
+      {found.length === 0 && <p className="bg-white border border-[#E2E0DB] px-4 py-6 text-[14px] text-[#4A4A4A]">{rows.length ? 'Nothing matches.' : 'No collections yet.'}</p>}
       {paged.rows.length > 0 && (
         <ListHead className="border border-b-0 border-[#E2E0DB]">
           <span className="w-4" aria-hidden />
           <span className="w-10" aria-hidden />
-          <span className="flex-1">Collection (drag ⋮⋮ to reorder)</span>
+          <span className="flex-1">Collection{narrowed ? '' : ' (drag ⋮⋮ to reorder)'}</span>
           <span className="w-[80px]">On the site</span>
           <span className="w-[210px] text-right pr-1">Actions</span>
         </ListHead>
       )}
       <SortableList
         items={paged.rows}
-        className="bg-white border border-[#E2E0DB] divide-y divide-[#E9E7E2]"
+        disabled={narrowed}
+        className={paged.rows.length ? 'bg-white border border-[#E2E0DB] divide-y divide-[#E9E7E2]' : ''}
         onReorder={async (ids) => {
           try {
             await rpc('reorder_rows', { p_table: 'collections', p_ids: spliceOrder(rows.map((x) => x.id), paged.from - 1, ids) });

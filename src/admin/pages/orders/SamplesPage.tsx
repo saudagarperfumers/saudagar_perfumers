@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ListHead, StockText } from '../../ui/ListHead';
+import { ListTools, matches } from '../../ui/ListTools';
+import { usePaged, spliceOrder } from '../../../lib/paging';
+import { Pager } from '../../ui/Pager';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -110,6 +113,15 @@ export default function SamplesPage() {
     }
   };
 
+  const [search, setSearch] = useState('');
+  const [show, setShow] = useState('');
+  const shown = pool.filter(
+    (r) => matches(search, r.product?.name, r.sku) && (!show || (show === 'out' ? r.stock === 0 : r.in_sample_pool === (show === 'on'))),
+  );
+  const narrowed = !!search.trim() || !!show;
+  const paged = usePaged(shown, 25, `${search}|${show}`);
+  const givenPaged = usePaged(given.data ?? [], 15);
+
   const live = pool.filter((r) => r.in_sample_pool && r.is_active && r.stock > 0 && r.product?.is_active && !r.product.archived_at).length;
 
   return (
@@ -141,19 +153,22 @@ export default function SamplesPage() {
           <p className="text-[14px] text-[#4A4A4A]">No sample vials yet. Add one, or switch on “Offer as a free sample” in a product.</p>
         ) : (
           <>
+          <ListTools search={search} onSearch={setSearch} placeholder="Search by perfume or SKU" filters={[{ label: 'Offered or not', value: show, onChange: setShow, options: [['', 'All samples'], ['on', 'Offered'], ['off', 'Not offered'], ['out', 'None left']] }]} />
+          {shown.length === 0 && <p className="text-[14px] text-[#4A4A4A]">Nothing matches.</p>}
           <ListHead className="border border-b-0 border-[#E2E0DB]">
             <span className="w-4" aria-hidden />
-            <span className="flex-1">Perfume (drag ⋮⋮ to set the order)</span>
+            <span className="flex-1">Perfume{narrowed ? '' : ' (drag ⋮⋮ to set the order)'}</span>
             <span className="w-[150px]">Liquid left</span>
             <span className="w-[170px]">Samples it can give</span>
             <span className="w-[130px]">Offered</span>
           </ListHead>
           <SortableList
-            items={pool}
+            items={paged.rows}
+            disabled={narrowed}
             className="border border-[#E2E0DB] divide-y divide-[#E9E7E2]"
             onReorder={async (ids) => {
               try {
-                await rpc('reorder_rows', { p_table: 'product_variants', p_ids: ids });
+                await rpc('reorder_rows', { p_table: 'product_variants', p_ids: spliceOrder(pool.map((x) => x.id), paged.from - 1, ids) });
                 await refresh();
               } catch (err) {
                 toast.error(toFriendlyError(err));
@@ -195,6 +210,7 @@ export default function SamplesPage() {
               );
             }}
           />
+          <Pager page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} from={paged.from} to={paged.to} total={paged.total} noun="samples" />
           </>
         )}
         <p className="mt-2 text-[13px] text-[#4F4F4F]">Samples are poured from each perfume's own stock, so there's nothing separate to restock. Add perfume in Inventory.</p>
@@ -204,14 +220,17 @@ export default function SamplesPage() {
         {(given.data ?? []).length === 0 ? (
           <p className="text-[14px] text-[#4A4A4A]">None yet.</p>
         ) : (
+          <>
           <ul className="text-[14px] divide-y divide-[#E9E7E2]">
-            {(given.data ?? []).map(([name, n]) => (
+            {givenPaged.rows.map(([name, n]) => (
               <li key={name} className="flex justify-between py-1.5">
                 <span>{name}</span>
                 <span className="tabular-nums">{n}</span>
               </li>
             ))}
           </ul>
+          <Pager page={givenPaged.page} pageCount={givenPaged.pageCount} onPage={givenPaged.setPage} from={givenPaged.from} to={givenPaged.to} total={givenPaged.total} noun="perfumes" />
+          </>
         )}
       </Panel>
 

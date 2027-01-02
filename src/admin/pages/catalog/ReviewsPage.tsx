@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePaged } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches } from '../../ui/ListTools';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -51,7 +52,10 @@ export default function ReviewsPage() {
       return (await throwIf(q)) as unknown as ReviewRow[];
     },
   });
-  const paged = usePaged(rows, 20, rows.length);
+  const [search, setSearch] = useState('');
+  const [stars, setStars] = useState('');
+  const found = rows.filter((r) => matches(search, r.product?.name, r.display_name, r.city, r.title, r.body) && (!stars || r.rating === Number(stars)));
+  const paged = usePaged(found, 20, `${status}|${search}|${stars}`);
 
   const moderate = async (id: string, next: ReviewRow['status']) => {
     try {
@@ -74,9 +78,10 @@ export default function ReviewsPage() {
           </button>
         ))}
       </div>
+      <ListTools search={search} onSearch={setSearch} placeholder="Search perfume, customer or words" filters={[{ label: 'Stars', value: stars, onChange: setStars, options: [['', 'Any rating'], ...[5, 4, 3, 2, 1].map((n) => [String(n), `${n} star${n === 1 ? '' : 's'}`] as const)] }]} />
       <div className="space-y-3">
         {isLoading && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}
-        {!isLoading && rows.length === 0 && <p className="bg-white border border-[#E2E0DB] px-4 py-6 text-[14px] text-[#4A4A4A]">No reviews here.</p>}
+        {!isLoading && found.length === 0 && <p className="bg-white border border-[#E2E0DB] px-4 py-6 text-[14px] text-[#4A4A4A]">No reviews here.</p>}
         {paged.rows.map((r) => (
           <div key={r.id} className="bg-white border border-[#E2E0DB] p-4 text-[14px] space-y-2">
             <div className="flex flex-wrap items-center gap-3">

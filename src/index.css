@@ -271,6 +271,11 @@ html.dark ::-webkit-scrollbar-thumb:hover, [data-theme="dark"] ::-webkit-scrollb
   animation: slideInLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* The filter panel scrolls on its own, so its bar is always visible */
+.filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-gold-line)) transparent;
+}
 /* Hide scrollbar for clean tab carousels */
 .scrollbar-none::-webkit-scrollbar {
   display: none;

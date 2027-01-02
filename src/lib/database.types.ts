@@ -2599,11 +2599,22 @@ export type Database = {
         Returns: number
       }
       admin_customers: {
-        Args: { p_page?: number; p_page_size?: number; p_search?: string }
+        Args: {
+          p_filter?: string
+          p_page?: number
+          p_page_size?: number
+          p_search?: string
+        }
         Returns: Json
       }
-      admin_dashboard: { Args: { p_days?: number }; Returns: Json }
-      admin_insights: { Args: { p_days?: number }; Returns: Json }
+      admin_dashboard: {
+        Args: { p_days?: number; p_from?: string; p_to?: string }
+        Returns: Json
+      }
+      admin_insights: {
+        Args: { p_days?: number; p_from?: string; p_to?: string }
+        Returns: Json
+      }
       apply_shipment_status: {
         Args: { p_awb: string; p_raw: string; p_status: string }
         Returns: Json

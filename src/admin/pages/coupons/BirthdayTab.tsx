@@ -8,6 +8,9 @@ import { Panel } from '../../ui/PageHeader';
 import { Button } from '../../ui/Button';
 import { FieldShell, TextInput } from '../../ui/Field';
 import { rpc } from '../../catalog/api';
+import { ListTools, matches } from '../../ui/ListTools';
+import { usePaged } from '../../../lib/paging';
+import { Pager } from '../../ui/Pager';
 
 interface BirthdayCustomer {
   user_id: string;
@@ -43,6 +46,11 @@ export default function BirthdayTab() {
   });
   const pending = (list.data ?? []).filter((c) => !c.has_code).length;
 
+  const [search, setSearch] = useState('');
+  const [code, setCode] = useState('');
+  const found = (list.data ?? []).filter((c) => matches(search, c.full_name, c.email, c.phone) && (!code || c.has_code === (code === 'yes')));
+  const paged = usePaged(found, 15, `${date}|${search}|${code}`);
+
   const release = async () => {
     const value = Number(offer.value);
     if (!(value > 0) || (offer.discount_type === 'PERCENT' && value > 100)) return toast.error('Enter a discount above 0 (percent at most 100).');
@@ -71,11 +79,15 @@ export default function BirthdayTab() {
         <FieldShell label="Birthday" htmlFor="b-date">
           <TextInput id="b-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="max-w-[200px]" />
         </FieldShell>
+        {(list.data ?? []).length > 0 && (
+          <ListTools className="mt-4" search={search} onSearch={setSearch} placeholder="Search name, email or phone" filters={[{ label: 'Birthday code', value: code, onChange: setCode, options: [['', 'With and without a code'], ['no', 'No code yet'], ['yes', 'Has a code']] }]} />
+        )}
         <div className="mt-4 border border-[#E2E0DB] divide-y divide-[#E9E7E2] bg-white">
+          {(list.data ?? []).length > 0 && found.length === 0 && <p className="px-3 py-3 text-[14px] text-[#4A4A4A]">Nothing matches.</p>}
           {list.isLoading && <p className="px-3 py-3 text-[14px] text-[#4A4A4A]">Loading…</p>}
           {list.error && <p className="px-3 py-3 text-[14px] text-rose-600">{toFriendlyError(list.error)}</p>}
           {!list.isLoading && (list.data ?? []).length === 0 && <p className="px-3 py-3 text-[14px] text-[#4A4A4A]">No customers have a birthday on this day.</p>}
-          {(list.data ?? []).map((c) => (
+          {paged.rows.map((c) => (
             <div key={c.user_id} className="flex items-center gap-3 px-3 py-2 text-[14px]">
               <div className="min-w-0 flex-1">
                 <p>{c.full_name || 'Customer'}</p>
@@ -85,6 +97,7 @@ export default function BirthdayTab() {
             </div>
           ))}
         </div>
+        <Pager page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} from={paged.from} to={paged.to} total={paged.total} noun="customers" />
       </Panel>
 
       <Panel title="Birthday offer" description="One personal code per customer per birthday year. Customers who already have one are skipped.">
