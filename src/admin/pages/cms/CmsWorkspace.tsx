@@ -23,6 +23,9 @@ import { BLOCK_SCHEMAS } from '../../cms/blocks';
 import { CONTENT_TYPES, type ContentType } from '../../cms/contentTypes';
 import { SECTION_PRESETS, SECTION_TYPES, sectionTypesFor } from '../../../cms/registry';
 import { emptyItem } from '../../../cms/schema';
+import { ListTools, matches, isShown, SHOWN_OPTIONS } from '../../ui/ListTools';
+import { Pager } from '../../ui/Pager';
+import { usePaged } from '../../../lib/paging';
 import { pageHref, TEMPLATE_PAGES, usePages, type PageRow } from './PagesPage';
 import { toForm, toRow, type Row } from './ContentListPage';
 import { BlockEditor } from './SiteContentPage';
@@ -740,6 +743,11 @@ function ContentTab({ params, setParams }: { params: URLSearchParams; setParams:
   const selected = requested === 'new' ? 'new' : rows.find((r) => r.id === requested)?.id ?? rows[0]?.id ?? 'new';
   const current = rows.find((r) => r.id === selected);
   const title = (r: Row) => String(r[type.titleField] ?? '').trim() || `Untitled ${type.singular}`;
+  const [search, setSearch] = useState('');
+  const [shown, setShown] = useState('');
+  // Each row keeps its place in the full list, so its number and the up and down arrows stay right while searching.
+  const found = rows.map((r, i) => ({ r, i })).filter(({ r }) => matches(search, title(r), type.subtitle?.(r)) && isShown(shown, !!r.is_active));
+  const paged = usePaged(found, 20, `${kind}|${search}|${shown}`);
 
   const move = async (i: number, j: number) => {
     try {
@@ -772,12 +780,14 @@ function ContentTab({ params, setParams }: { params: URLSearchParams; setParams:
         <Button variant="secondary" className="w-full" onClick={() => guard(() => setParams({ item: 'new' }))}>
           <Plus size={14} /> Add {type.singular}
         </Button>
+        {rows.length > 0 && <ListTools className="" search={search} onSearch={setSearch} placeholder={`Search ${type.label.toLowerCase()}`} filters={[{ label: 'Shown or hidden', value: shown, onChange: setShown, options: SHOWN_OPTIONS }]} />}
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {isLoading && <p className="px-4 py-4 text-[13.5px] text-[#4A4A4A]">Loading…</p>}
         {!isLoading && rows.length === 0 && <p className="px-4 py-4 text-[13.5px] text-[#4A4A4A]">No {type.label.toLowerCase()} yet. Add the first one.</p>}
         {selected === 'new' && <PaneRow title={`New ${type.singular}`} sub="Not saved yet" selected onSelect={() => {}} icon={<Plus size={16} className="text-white/80" aria-hidden />} />}
-        {rows.map((r, i) => (
+        {rows.length > 0 && found.length === 0 && <p className="px-4 py-4 text-[13.5px] text-[#4A4A4A]">Nothing matches.</p>}
+        {paged.rows.map(({ r, i }) => (
           <PaneRow
             key={r.id}
             n={i + 1}
@@ -791,6 +801,7 @@ function ContentTab({ params, setParams }: { params: URLSearchParams; setParams:
             onDown={i < rows.length - 1 ? () => move(i, i + 1) : null}
           />
         ))}
+        {paged.pageCount > 1 && <div className="px-3 pb-3"><Pager page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} from={paged.from} to={paged.to} total={paged.total} noun={type.label.toLowerCase()} /></div>}
       </div>
     </>
   );

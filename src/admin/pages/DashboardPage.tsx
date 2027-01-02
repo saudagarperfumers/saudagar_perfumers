@@ -8,6 +8,7 @@ import { formatRupees as formatINR } from '../../lib/money';
 import { toFriendlyError } from '../../lib/errors';
 import { PageHeader, Panel } from '../ui/PageHeader';
 import { Part, PartsLayout, usePart, type PartDef } from '../ui/Parts';
+import { chartBars, periodLabel, todayIST } from './dashboard/period';
 import { OrdersView, PaymentsView, StockView, TodayView, type Insights } from './dashboard/InsightViews';
 
 interface Dashboard {
@@ -24,7 +25,8 @@ interface Dashboard {
 
 /** Switched off until their keys are added; nothing in the database can tell whether they are set. */
 
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+const monthLabel = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const shortDay = (iso: string) => new Date(`${iso}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 const compact = (n: number) => (n >= 100000 ? `₹${(n / 100000).toFixed(n >= 1000000 ? 0 : 1)}L` : n >= 1000 ? `₹${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `₹${Math.round(n)}`);
 
 function Kpi({ label, value, hint, to, alert }: { label: string; value: string; hint?: string; to?: string; alert?: boolean }) {
@@ -44,7 +46,9 @@ function Kpi({ label, value, hint, to, alert }: { label: string; value: string; 
 }
 
 /** Revenue per day: one series, thin bars on a baseline, hover for the day's revenue and orders. */
-function RevenueChart({ series }: { series: Dashboard['series'] }) {
+function RevenueChart({ series: daily }: { series: Dashboard['series'] }) {
+  const { bars: series, monthly } = chartBars(daily);
+  const dayLabel = monthly ? monthLabel : shortDay;
   const [hover, setHover] = useState<number | null>(null);
   const W = 720;
   const H = 200;
@@ -66,7 +70,7 @@ function RevenueChart({ series }: { series: Dashboard['series'] }) {
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Revenue per day over the last ${series.length} days`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Revenue per ${monthly ? 'month' : 'day'}`}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#E6E4DF" strokeWidth={1} />
@@ -109,7 +113,7 @@ function RevenueChart({ series }: { series: Dashboard['series'] }) {
         <summary className="cursor-pointer text-[#4A4A4A]">Show as a table</summary>
         <table className="mt-2 w-full max-w-[420px]">
           <thead>
-            <tr className="text-left text-[12px] text-[#4A4A4A]"><th className="py-1 font-medium">Day</th><th className="py-1 font-medium text-right">Revenue</th><th className="py-1 font-medium text-right">Orders</th></tr>
+            <tr className="text-left text-[12px] text-[#4A4A4A]"><th className="py-1 font-medium">{monthly ? 'Month' : 'Day'}</th><th className="py-1 font-medium text-right">Revenue</th><th className="py-1 font-medium text-right">Orders</th></tr>
           </thead>
           <tbody>
             {series.filter((d) => d.orders > 0).map((d) => (
@@ -143,10 +147,16 @@ function RankList({ rows, value, empty, link }: { rows: { label: string; revenue
 export default function DashboardPage() {
   const { profile, user } = useAuth();
   const [days, setDays] = useState(30);
+  // A custom range wins over the 7/30/90-day buttons; null means a button is in use.
+  const [range, setRange] = useState<{ from: string; to: string } | null>(null);
+  const today = todayIST();
+  const validRange = range && range.from && range.to ? range : null;
+  const period = periodLabel(days, validRange);
+  const args = { p_days: days, p_from: validRange?.from, p_to: validRange?.to };
   const { data, isLoading, error } = useQuery({
-    queryKey: ['admin', 'dashboard', days],
+    queryKey: ['admin', 'dashboard', period],
     queryFn: async () => {
-      const { data: d, error: e } = await supabase.rpc('admin_dashboard', { p_days: days });
+      const { data: d, error: e } = await supabase.rpc('admin_dashboard', args);
       if (e) throw e;
       return d as unknown as Dashboard;
     },
@@ -160,9 +170,9 @@ export default function DashboardPage() {
   const [params] = useSearchParams();
   const oldView = params.get('view');
   const insights = useQuery({
-    queryKey: ['admin', 'insights', days],
+    queryKey: ['admin', 'insights', period],
     queryFn: async () => {
-      const { data: d, error: e } = await supabase.rpc('admin_insights', { p_days: days });
+      const { data: d, error: e } = await supabase.rpc('admin_insights', args);
       if (e) throw e;
       return d as unknown as Insights;
     },
@@ -172,7 +182,7 @@ export default function DashboardPage() {
   const attention = k ? Number(k.pending) + Number(k.returns_waiting) + Number(k.reviews_waiting) + Number(k.refunds_due ?? 0) + Number(k.low_stock) : 0;
   const parts: PartDef[] = [
     { id: 'attention', label: 'Needs attention', hint: k ? (attention ? `${attention} thing${attention === 1 ? '' : 's'} to do` : 'All clear') : undefined, status: k && !attention ? 'done' : null },
-    { id: 'sales', label: 'Sales', hint: k ? `${formatINR(Number(k.revenue))} in ${days} days` : undefined },
+    { id: 'sales', label: 'Sales', hint: k ? `${formatINR(Number(k.revenue))} · ${period}` : undefined },
     { id: 'orders', label: 'Orders', hint: 'Where every order is' },
     { id: 'payments', label: 'Payments and refunds', hint: 'Cash and online' },
     { id: 'stock', label: 'Stock and products', hint: 'Running low, best sellers' },
@@ -186,12 +196,22 @@ export default function DashboardPage() {
         title="Dashboard"
         description={`Welcome${profile?.full_name ? `, ${profile.full_name}` : user?.email ? `, ${user.email}` : ''}.`}
         actions={
-          <div className="flex gap-1" role="group" aria-label="Period">
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Period">
             {[7, 30, 90].map((d) => (
-              <button key={d} type="button" onClick={() => setDays(d)} aria-pressed={days === d} className={`px-3 py-1.5 text-[13px] border ${days === d ? 'bg-tk-ink text-white border-tk-ink' : 'bg-white border-[#C4C1B9] text-[#454545] hover:border-tk-ink'}`}>
+              <button key={d} type="button" onClick={() => { setDays(d); setRange(null); }} aria-pressed={!range && days === d} className={`px-3 py-1.5 text-[13px] border ${!range && days === d ? 'bg-tk-ink text-white border-tk-ink' : 'bg-white border-[#C4C1B9] text-[#454545] hover:border-tk-ink'}`}>
                 {d} days
               </button>
             ))}
+            <button type="button" onClick={() => setRange(range ?? { from: `${today.slice(0, 8)}01`, to: today })} aria-pressed={!!range} className={`px-3 py-1.5 text-[13px] border ${range ? 'bg-tk-ink text-white border-tk-ink' : 'bg-white border-[#C4C1B9] text-[#454545] hover:border-tk-ink'}`}>
+              Custom dates
+            </button>
+            {range && (
+              <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#454545]">
+                <input type="date" aria-label="From" value={range.from} max={range.to || today} onChange={(e) => setRange({ ...range, from: e.target.value })} className="border border-[#C4C1B9] bg-white px-2 py-1 text-[13px]" />
+                to
+                <input type="date" aria-label="To" value={range.to} min={range.from} max={today} onChange={(e) => setRange({ ...range, to: e.target.value })} className="border border-[#C4C1B9] bg-white px-2 py-1 text-[13px]" />
+              </span>
+            )}
           </div>
         }
       />
@@ -215,9 +235,9 @@ export default function DashboardPage() {
         <Kpi label="Low stock" value={k ? String(k.low_stock) : '—'} hint="Perfumes and sizes running low" to="/admin/inventory" alert={!!k && Number(k.low_stock) > 0} />
       </div>
       </Part>
-      <Part id="orders">{ins ? <OrdersView d={ins.pipeline} days={days} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
-      <Part id="payments">{ins ? <PaymentsView d={ins.payments} days={days} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
-      <Part id="stock">{ins ? <StockView d={ins.stock} days={days} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
+      <Part id="orders">{ins ? <OrdersView d={ins.pipeline} period={period} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
+      <Part id="payments">{ins ? <PaymentsView d={ins.payments} period={period} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
+      <Part id="stock">{ins ? <StockView d={ins.stock} period={period} /> : !insights.error && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}</Part>
       <Part id="setup">
       {setupLeft > 0 && (
         <Panel title={`Get your store ready · ${setupDone} of ${setup.length} done`} description="Each step opens the page that finishes it. This card disappears when everything is done.">
@@ -239,12 +259,12 @@ export default function DashboardPage() {
       </Part>
       <Part id="sales">
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
-        <Kpi label={`Revenue · ${days} days`} value={k ? formatINR(Number(k.revenue)) : '—'} hint="Excludes cancelled and unpaid online orders" />
+        <Kpi label={`Revenue · ${period}`} value={k ? formatINR(Number(k.revenue)) : '—'} hint="Excludes cancelled and unpaid online orders" />
         <Kpi label="Orders" value={k ? String(k.orders) : '—'} hint={k ? `Average ${formatINR(Number(k.aov))}` : undefined} />
-        <Kpi label="Customers" value={k ? String(k.customers) : '—'} hint={k ? `${k.new_customers} new in ${days} days` : undefined} to="/admin/customers" />
+        <Kpi label="Customers" value={k ? String(k.customers) : '—'} hint={k ? `${k.new_customers} new · ${period}` : undefined} to="/admin/customers" />
       </div>
 
-      <Panel title={`Revenue per day · last ${days} days`}>
+      <Panel title={`Revenue · ${period}`}>
         {isLoading ? <p className="text-[14px] text-[#4A4A4A]">Loading…</p> : hasSales ? <RevenueChart series={data!.series} /> : <p className="text-[14px] text-[#4A4A4A]">No orders in this period yet.</p>}
       </Panel>
 

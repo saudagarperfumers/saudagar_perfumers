@@ -210,7 +210,7 @@ export function ProductAccordions({ detail, selectedSize, openAccordion, onToggl
         <DefinitionList rows={compliance} />
         {c.caution_text && <p className="pt-2 text-[12px]">{c.caution_text}</p>}
       </Accordion>
-      <Accordion id="shipping" title={page.delivery_title || 'Delivery & Free Samples'} open={openAccordion === 'shipping'} onToggle={onToggle}>
+      <Accordion id="shipping" title={sampleCopy ? page.delivery_title || 'Delivery & Free Samples' : 'Delivery'} open={openAccordion === 'shipping'} onToggle={onToggle}>
         <PincodeCheck surface={!!detail.ships_surface_only} />
         <p className="pt-2">{etaText}</p>
         {sampleCopy && <p>{sampleCopy}</p>}

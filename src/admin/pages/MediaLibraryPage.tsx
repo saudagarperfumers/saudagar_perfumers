@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { usePaged } from '../../lib/paging';
+import { ListTools } from '../ui/ListTools';
 import { Pager } from '../ui/Pager';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Trash2, Upload } from 'lucide-react';
@@ -22,14 +23,16 @@ function formatBytes(n: number | null) {
 export default function MediaLibraryPage({ embedded = false }: { embedded?: boolean }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [kind, setKind] = useState('');
   const [pendingDelete, setPendingDelete] = useState<MediaAsset | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const { upload, items, busy, clear } = useUpload({ bucket: 'media' });
 
   const { data: assets = [], isLoading, error } = useQuery({
-    queryKey: ['admin', 'media', search],
+    queryKey: ['admin', 'media', search, kind],
     queryFn: async () => {
-      let q = supabase.from('media_assets').select('*').order('created_at', { ascending: false }).limit(200);
+      let q = supabase.from('media_assets').select('*').order('created_at', { ascending: false }).limit(1000);
+      if (kind) q = q.eq('kind', kind as MediaAsset['kind']);
       const term = search.trim();
       if (term) q = q.or(`original_name.ilike.%${term.replace(/[%,()]/g, '')}%,path.ilike.%${term.replace(/[%,()]/g, '')}%`);
       const { data, error } = await q;
@@ -37,7 +40,7 @@ export default function MediaLibraryPage({ embedded = false }: { embedded?: bool
       return data as MediaAsset[];
     },
   });
-  const paged = usePaged(assets, 40, assets.length);
+  const paged = usePaged(assets, 40, `${search}|${kind}`);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin', 'media'] });
 
@@ -123,15 +126,13 @@ export default function MediaLibraryPage({ embedded = false }: { embedded?: bool
         </div>
       )}
 
-      <div className="mb-5 max-w-[360px]">
-        <TextInput placeholder="Search by file name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search media" />
-      </div>
+      <ListTools search={search} onSearch={setSearch} placeholder="Search by file name" filters={[{ label: 'Kind of file', value: kind, onChange: setKind, options: [['', 'Photos and videos'], ['image', 'Photos'], ['video', 'Videos']] }]} />
 
       {isLoading && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}
       {error && <p className="text-[14px] text-rose-600">{toFriendlyError(error)}</p>}
       {!isLoading && assets.length === 0 && (
         <div className="border border-dashed border-[#C4C1B9] bg-white p-10 text-center text-[14px] text-[#4A4A4A]">
-          {search ? 'No files match that search.' : 'No uploads yet. Upload product photos, banners and videos here.'}
+          {search || kind ? 'No files match that search.' : 'No uploads yet. Upload product photos, banners and videos here.'}
         </div>
       )}
 

@@ -26,6 +26,7 @@ const LISTING_PAGE_DEFAULT = [
 ];
 const LISTING_REQUIRED = ['listing_header', 'listing_grid'];
 import ListingHeader from '../storefront/ListingHeader.jsx';
+import ShopHeader from '../storefront/ShopHeader.jsx';
 import NotFoundPage from '../storefront/NotFoundPage';
 import { paths } from '../app/paths';
 
@@ -136,13 +137,14 @@ export default function BluorngCollectionPage({
   }
 
   const showFilmHero = isCollection && (isAll || collection?.hero_video_url || collection?.hero_poster_url);
+  const shopImage = layout.data?.sections?.find((s) => s.type === 'listing_header')?.config?.image;
   const header = showFilmHero ? (
     <BluorngCollectionHero activeCollectionId={isAll ? 'signature' : collection?.slug || initialCategory} onSwitchCollection={handleSwitchCollection} />
   ) : isCollection ? (
     collection?.image_url ? (
       <ListingBanner eyebrow="Collection" title={collection?.headline || collection?.name} description={collection?.descriptor || collection?.tagline} image={collection.image_url} />
     ) : (
-      <ListingHeader eyebrow="Collection" title={collection?.headline || collection?.name} description={collection?.descriptor || collection?.tagline} />
+      <ShopHeader eyebrow="Collection" title={collection?.headline || collection?.name} description={collection?.descriptor || collection?.tagline} image={shopImage} current={`collection:${collection?.slug}`} />
     )
   ) : listing.kind === 'category' ? (
     categoryQuery.data?.image_url || categoryQuery.data?.video_url ? (
@@ -154,7 +156,7 @@ export default function BluorngCollectionPage({
         video={categoryQuery.data.video_url}
       />
     ) : (
-      <ListingHeader eyebrow="Category" title={categoryQuery.data?.name} description={categoryQuery.data?.description} />
+      <ShopHeader eyebrow="Category" title={categoryQuery.data?.name} description={categoryQuery.data?.description} image={shopImage} current={listing.slug} />
     )
   ) : listing.kind === 'note' ? (
     <ListingHeader
@@ -166,7 +168,7 @@ export default function BluorngCollectionPage({
   ) : listing.kind === 'search' ? (
     <ListingHeader eyebrow="Search" title={filters.q ? `Results for “${filters.q}”` : 'Search the collection'} search={filters.q || ''} onSearch={setQuery} />
   ) : (
-    <ListingHeader eyebrow="The Collection" title="All Fragrances" description="Every Saudagar creation in one place." />
+    <ShopHeader eyebrow="The Collection" title="All Fragrances" description="Every Saudagar creation in one place." image={shopImage} />
   );
 
   // The page's own layout is waited for too: arriving later it would rebuild the page and close an open filter.
@@ -185,7 +187,7 @@ export default function BluorngCollectionPage({
               <>
 
       {/* ================= 2. CLEAN MINIMAL TOOLBAR ================= */}
-      <div id="catalog-section" className="w-full px-4 sm:px-8 lg:px-12 pt-10 pb-4">
+      <div id="catalog-section" className="w-full px-4 sm:px-8 lg:px-12 pt-7 pb-2">
         <div className="flex flex-wrap items-center justify-between gap-4 text-[12.5px] pb-3 border-b border-tk-gold-line/60 dark:border-tk-gold/50">
           
           {/* Left: Product Count & Filter Sidebar Toggle */}
@@ -273,15 +275,6 @@ export default function BluorngCollectionPage({
                 <span className="text-[13px] text-[#5F5F5F] dark:text-[#A09D96] hidden md:inline">
                   in {scopeName}
                 </span>
-              )}
-              {totalActive > 0 && (
-                <motion.span
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  className="w-1.5 h-1.5 rounded-full bg-tk-accent dark:bg-tk-accent-night animate-pulse"
-                  title="Filtered results active"
-                />
               )}
             </div>
           </div>
@@ -437,12 +430,12 @@ export default function BluorngCollectionPage({
       </div>
 
       {/* ================= 4. MAIN BODY: LEFT MINIMAL FILTER BAR + PRODUCT GRID ================= */}
-      <div className="w-full px-4 sm:px-8 lg:px-12 mt-4">
+      <div className="w-full px-4 sm:px-8 lg:px-12 mt-5">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 xl:gap-12 items-start">
           
           {/* ================= DESKTOP MINIMAL LEFT FILTER BAR ================= */}
           {isDesktopFilterOpen && (
-            <aside data-lenis-prevent className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain pr-3 scrollbar-none">
+            <aside className="hidden lg:block w-[290px] xl:w-[310px] shrink-0 sticky top-28 self-start">
               <BluorngFilterSidebar
                 sections={sections}
                 activeFilters={activeFilters}
@@ -503,7 +496,7 @@ export default function BluorngCollectionPage({
                 <motion.div
                   layout
                   key={`product-grid-${gridCols}`}
-                  className={`grid gap-4 sm:gap-6 lg:gap-7 transition-all duration-300 ${
+                  className={`grid gap-x-4 gap-y-8 sm:gap-x-6 lg:gap-x-7 lg:gap-y-12 transition-all duration-300 ${
                     gridCols === 2
                       ? 'grid-cols-2'
                       : gridCols === 3
@@ -699,7 +692,7 @@ export default function BluorngCollectionPage({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
               onClick={() => setIsMobileFilterDrawerOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60"
             />
 
             {/* Slide-over Drawer Panel */}

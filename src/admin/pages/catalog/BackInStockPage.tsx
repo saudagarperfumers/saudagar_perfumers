@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { usePaged } from '../../../lib/paging';
 import { Pager } from '../../ui/Pager';
+import { ListTools, matches } from '../../ui/ListTools';
 import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -49,7 +50,10 @@ export default function BackInStockPage() {
     }
     return [...by.values()].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || b.rows.length - a.rows.length);
   }, [rows]);
-  const paged = usePaged(groups, 15, groups.length);
+  const [search, setSearch] = useState('');
+  const [stock, setStock] = useState('');
+  const found = groups.filter((g) => matches(search, g.name, g.label, ...g.rows.flatMap((r) => [r.email, r.phone])) && (!stock || g.stock > 0 === (stock === 'back')));
+  const paged = usePaged(found, 15, `${show}|${search}|${stock}`);
 
   const markNotified = async (ids: string[]) => {
     try {
@@ -71,8 +75,9 @@ export default function BackInStockPage() {
           </button>
         ))}
       </div>
+      <ListTools search={search} onSearch={setSearch} placeholder="Search perfume, email or phone" filters={[{ label: 'Stock', value: stock, onChange: setStock, options: [['', 'Back and sold out'], ['back', 'Back in stock'], ['out', 'Still sold out']] }]} />
       {isLoading && <p className="text-[14px] text-[#4A4A4A]">Loading…</p>}
-      {!isLoading && groups.length === 0 && <p className="bg-white border border-[#E2E0DB] px-4 py-6 text-[14px] text-[#4A4A4A]">No requests.</p>}
+      {!isLoading && found.length === 0 && <p className="bg-white border border-[#E2E0DB] px-4 py-6 text-[14px] text-[#4A4A4A]">No requests.</p>}
       <div className="space-y-4">
         {paged.rows.map((g) => {
           const open = g.rows.filter((r) => !r.notified_at);
